@@ -3,17 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ff6ec7" />
+  <meta name="theme-color" content="#ff70c8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Animal Memory" />
   <title>ANIMAL MEMORY WORLD</title>
   <style>
-    :root {
-      --card-shadow: 0 8px 0 rgba(43, 25, 92, 0.2), 0 14px 24px rgba(34, 18, 76, 0.16);
-      --toy-border: 4px solid #ffffff;
-    }
-
     * {
       box-sizing: border-box;
       user-select: none;
@@ -24,73 +19,70 @@
       margin: 0;
       min-height: 100vh;
       font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
-      color: #24134d;
+      color: #261454;
       overflow-x: hidden;
-      transition: background 0.55s ease;
-      background:
-        radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.85) 0%, transparent 28%),
-        radial-gradient(circle at 85% 20%, rgba(255, 245, 168, 0.85) 0%, transparent 32%),
-        linear-gradient(150deg, #ff9ed2 0%, #ffe678 48%, #7be8ff 100%);
+      transition: background 0.6s ease;
+      background: linear-gradient(145deg, #ffb3de 0%, #fff08a 52%, #9cf2ff 100%);
     }
 
-    /* ΜΑΓΙΚΗ ΖΟΥΓΚΛΑ — Αλλαγή ανά πίστα */
-    body.world-jungle.stage-0 {
-      background:
-        radial-gradient(circle at 20% 15%, rgba(255, 250, 175, 0.9) 0%, transparent 35%),
-        radial-gradient(circle at 82% 22%, rgba(164, 255, 214, 0.85) 0%, transparent 38%),
-        linear-gradient(180deg, #6ef2a8 0%, #2fd47e 56%, #1aa85e 100%);
+    /* ΜΑΓΙΚΗ ΖΟΥΓΚΛΑ - 3 Πίστες */
+    body.w-jungle.p-0 {
+      background: radial-gradient(circle at 50% 14%, #fff9b0 0%, transparent 36%),
+                  linear-gradient(180deg, #8bf7b8 0%, #3ee08b 56%, #24b86c 100%);
     }
-    body.world-jungle.stage-1 {
-      background:
-        radial-gradient(circle at 50% 14%, rgba(255, 232, 122, 0.9) 0%, transparent 38%),
-        radial-gradient(circle at 15% 30%, rgba(125, 249, 255, 0.7) 0%, transparent 35%),
-        linear-gradient(180deg, #86f598 0%, #37c98c 58%, #158f67 100%);
+    body.w-jungle.p-1 {
+      background: radial-gradient(circle at 25% 16%, #ffe699 0%, transparent 38%),
+                  linear-gradient(180deg, #7ef2c8 0%, #2ec99b 56%, #179e78 100%);
     }
-    body.world-jungle.stage-2 {
-      background:
-        radial-gradient(circle at 75% 16%, rgba(255, 198, 255, 0.85) 0%, transparent 36%),
-        radial-gradient(circle at 25% 20%, rgba(176, 255, 166, 0.85) 0%, transparent 38%),
-        linear-gradient(180deg, #5ce6b8 0%, #24a88d 58%, #116e68 100%);
+    body.w-jungle.p-2 {
+      background: radial-gradient(circle at 75% 15%, #ffd6f2 0%, transparent 38%),
+                  linear-gradient(180deg, #74e0e8 0%, #28b5b5 56%, #138794 100%);
     }
 
-    /* ΧΡΥΣΗ ΣΑΒΑΝΑ — Αλλαγή ανά πίστα */
-    body.world-savanna.stage-0 {
-      background:
-        radial-gradient(circle at 50% 16%, rgba(255, 252, 185, 0.95) 0%, transparent 40%),
-        radial-gradient(circle at 85% 25%, rgba(255, 186, 102, 0.8) 0%, transparent 36%),
-        linear-gradient(180deg, #ffe36e 0%, #ffb638 56%, #f28c28 100%);
+    /* ΧΡΥΣΗ ΣΑΒΑΝΑ - 3 Πίστες */
+    body.w-savanna.p-0 {
+      background: radial-gradient(circle at 50% 15%, #fffcc2 0%, transparent 40%),
+                  linear-gradient(180deg, #ffea75 0%, #ffc038 56%, #f59522 100%);
     }
-    body.world-savanna.stage-1 {
-      background:
-        radial-gradient(circle at 25% 16%, rgba(255, 244, 156, 0.92) 0%, transparent 38%),
-        radial-gradient(circle at 78% 28%, rgba(255, 148, 112, 0.78) 0%, transparent 38%),
-        linear-gradient(180deg, #ffd15c 0%, #ffa036 58%, #e67322 100%);
+    body.w-savanna.p-1 {
+      background: radial-gradient(circle at 30% 15%, #fff3b0 0%, transparent 38%),
+                  linear-gradient(180deg, #ffda6b 0%, #ffa834 56%, #eb7a1e 100%);
     }
-    body.world-savanna.stage-2 {
-      background:
-        radial-gradient(circle at 50% 15%, rgba(255, 224, 140, 0.9) 0%, transparent 38%),
-        radial-gradient(circle at 18% 22%, rgba(255, 179, 217, 0.72) 0%, transparent 35%),
-        linear-gradient(180deg, #ffc266 0%, #f58b42 58%, #cf5b27 100%);
+    body.w-savanna.p-2 {
+      background: radial-gradient(circle at 70% 15%, #ffe0b5 0%, transparent 38%),
+                  linear-gradient(180deg, #ffca7a 0%, #f7923b 56%, #db6425 100%);
     }
 
-    /* ΜΑΓΙΚΟΣ ΒΥΘΟΣ — Αλλαγή ανά πίστα */
-    body.world-ocean.stage-0 {
-      background:
-        radial-gradient(circle at 50% 12%, rgba(214, 253, 255, 0.95) 0%, transparent 40%),
-        radial-gradient(circle at 18% 45%, rgba(132, 240, 255, 0.75) 0%, transparent 36%),
-        linear-gradient(180deg, #7ef2ff 0%, #2ec4eb 58%, #148ec9 100%);
+    /* ΜΑΓΙΚΟΣ ΒΥΘΟΣ - 3 Πίστες */
+    body.w-ocean.p-0 {
+      background: radial-gradient(circle at 50% 12%, #e6ffff 0%, transparent 40%),
+                  linear-gradient(180deg, #9cf6ff 0%, #42d2f5 56%, #1ea2d6 100%);
     }
-    body.world-ocean.stage-1 {
-      background:
-        radial-gradient(circle at 30% 14%, rgba(196, 255, 242, 0.9) 0%, transparent 38%),
-        radial-gradient(circle at 82% 30%, rgba(155, 210, 255, 0.78) 0%, transparent 38%),
-        linear-gradient(180deg, #6ee7ff 0%, #24a8e0 58%, #106fb5 100%);
+    body.w-ocean.p-1 {
+      background: radial-gradient(circle at 25% 14%, #d6fff2 0%, transparent 38%),
+                  linear-gradient(180deg, #8cebff 0%, #34bceb 56%, #1888c4 100%);
     }
-    body.world-ocean.stage-2 {
-      background:
-        radial-gradient(circle at 68% 14%, rgba(224, 245, 255, 0.9) 0%, transparent 38%),
-        radial-gradient(circle at 20% 25%, rgba(173, 255, 232, 0.72) 0%, transparent 35%),
-        linear-gradient(180deg, #64d2ff 0%, #258fd6 58%, #12569e 100%);
+    body.w-ocean.p-2 {
+      background: radial-gradient(circle at 75% 14%, #e0ebff 0%, transparent 38%),
+                  linear-gradient(180deg, #82dcff 0%, #39a2e3 56%, #1b70b8 100%);
+    }
+
+    /* Διακοσμητικό τοπίο στο κάτω μέρος που αλλάζει ανά κόσμο & πίστα */
+    .scenery-strip {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 78px;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      padding: 0 18px 8px;
+      font-size: 2.2rem;
+      opacity: 0.92;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.14));
     }
 
     .fx-layer {
@@ -107,270 +99,205 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 45;
+      z-index: 50;
     }
 
-    .magic-orb {
+    .sky-spark {
       position: absolute;
-      border-radius: 50%;
-      animation: floatMagic linear infinite;
-      opacity: 0.85;
-      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+      animation: driftUp linear infinite;
+      opacity: 0.9;
     }
 
-    @keyframes floatMagic {
-      0% { transform: translateY(105vh) scale(0.75) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.9; }
-      85% { opacity: 0.9; }
-      100% { transform: translateY(-12vh) scale(1.2) rotate(360deg); opacity: 0; }
+    @keyframes driftUp {
+      0% { transform: translateY(104vh) scale(0.8); opacity: 0; }
+      15% { opacity: 0.95; }
+      85% { opacity: 0.95; }
+      100% { transform: translateY(-10vh) scale(1.15); opacity: 0; }
     }
 
-    .app-shell {
+    .wrap {
       position: relative;
       z-index: 2;
-      max-width: 1120px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 14px 16px 36px;
+      padding: 14px 16px 92px;
     }
 
-    .toy-btn {
-      border: var(--toy-border);
+    .k-btn {
+      border: 4px solid #ffffff;
       border-radius: 26px;
-      padding: 12px 20px;
+      padding: 11px 18px;
       font-family: inherit;
       font-weight: 900;
-      font-size: 1.05rem;
-      color: #fff;
+      font-size: 1.02rem;
+      color: #ffffff;
       cursor: pointer;
-      box-shadow: 0 7px 0 rgba(38, 20, 84, 0.22), 0 12px 20px rgba(38, 20, 84, 0.14);
+      box-shadow: 0 7px 0 rgba(36, 18, 82, 0.2), 0 12px 18px rgba(36, 18, 82, 0.14);
       transition: transform 0.14s ease, box-shadow 0.14s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      text-shadow: 0 2px 0 rgba(38, 20, 84, 0.28);
+      gap: 7px;
+      text-shadow: 0 2px 0 rgba(36, 18, 82, 0.26);
     }
 
-    .toy-btn:hover { transform: translateY(-2px) scale(1.02); }
-    .toy-btn:active {
+    .k-btn:hover { transform: translateY(-2px) scale(1.02); }
+    .k-btn:active {
       transform: translateY(5px) scale(0.98);
-      box-shadow: 0 2px 0 rgba(38, 20, 84, 0.22);
+      box-shadow: 0 2px 0 rgba(36, 18, 82, 0.2);
     }
 
-    .btn-pink { background: linear-gradient(180deg, #ff7ec0 0%, #f23c91 100%); }
-    .btn-yellow { background: linear-gradient(180deg, #ffe659 0%, #ffb703 100%); color: #2b1600; text-shadow: none; }
-    .btn-cyan { background: linear-gradient(180deg, #5ce6ff 0%, #0096c7 100%); }
-    .btn-green { background: linear-gradient(180deg, #5cf59e 0%, #14b866 100%); }
-    .btn-purple { background: linear-gradient(180deg, #b388ff 0%, #6b38e6 100%); }
-    .btn-orange { background: linear-gradient(180deg, #ffb35c 0%, #f76707 100%); }
+    .c-pink { background: linear-gradient(180deg, #ff85c8 0%, #f0388e 100%); }
+    .c-sun { background: linear-gradient(180deg, #ffe866 0%, #ffad05 100%); color: #2b1500; text-shadow: none; }
+    .c-sky { background: linear-gradient(180deg, #63e8ff 0%, #0096c7 100%); }
+    .c-mint { background: linear-gradient(180deg, #63f5a2 0%, #14b866 100%); }
+    .c-berry { background: linear-gradient(180deg, #b88cff 0%, #6b38e6 100%); }
+    .c-peach { background: linear-gradient(180deg, #ffb866 0%, #f76707 100%); }
 
-    .top-bar {
+    .nav-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 4px solid #fff;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid #ffffff;
       border-radius: 32px;
       padding: 10px 16px;
-      box-shadow: var(--card-shadow);
+      box-shadow: 0 8px 0 rgba(36, 18, 82, 0.15);
       margin-bottom: 18px;
     }
 
-    .brand-mini {
+    .nav-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .brand-mini-title {
+      gap: 8px;
       font-weight: 900;
       font-size: 1.15rem;
-      background: linear-gradient(90deg, #ff2e93, #ff8c00, #0096c7, #7b2cbf);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      color: #7209b7;
     }
 
-    .top-controls {
+    .nav-group {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       gap: 8px;
     }
 
-    .pill-btn {
-      padding: 9px 14px;
-      border-radius: 20px;
-      font-size: 0.95rem;
-    }
+    .mini-btn { padding: 8px 13px; border-radius: 20px; font-size: 0.94rem; }
 
-    .panel {
-      background: rgba(255, 255, 255, 0.93);
+    .card-box {
+      background: rgba(255, 255, 255, 0.94);
       border: 5px solid #ffffff;
       border-radius: 36px;
       padding: 22px;
-      box-shadow: var(--card-shadow);
+      box-shadow: 0 10px 0 rgba(36, 18, 82, 0.16);
       margin-bottom: 18px;
     }
 
-    .hero {
+    .start-hero {
       text-align: center;
-      background: linear-gradient(160deg, rgba(255,255,255,0.96) 0%, rgba(255,248,219,0.95) 55%, rgba(232,252,255,0.96) 100%);
-      border: 6px solid #fff;
-      border-radius: 42px;
-      padding: 26px 20px 28px;
-      box-shadow: var(--card-shadow);
+      background: linear-gradient(160deg, rgba(255,255,255,0.97) 0%, rgba(255,249,217,0.96) 55%, rgba(232,253,255,0.97) 100%);
     }
 
-    .hero-badge {
+    .age-pill {
       display: inline-block;
-      background: linear-gradient(90deg, #ff5ea8, #ff9f1c, #2ec4b6);
+      background: linear-gradient(90deg, #ff5ea8, #ff9f1c, #18d2ff);
       color: #fff;
       font-weight: 900;
       padding: 6px 16px;
       border-radius: 999px;
       border: 3px solid #fff;
-      font-size: 0.95rem;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    .hero-title {
+    .main-title {
       margin: 4px 0 10px;
-      font-size: clamp(2.1rem, 5.4vw, 3.6rem);
+      font-size: clamp(2rem, 5.2vw, 3.4rem);
       font-weight: 900;
-      line-height: 1.05;
-      background: linear-gradient(90deg, #ff2a85, #ff8800, #00a8e8, #7209b7);
+      background: linear-gradient(90deg, #ff2a85, #ff8800, #0096c7, #7209b7);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 0 rgba(255,255,255,0.95));
     }
 
-    .hero-sub {
+    .sub-copy {
       margin: 0 auto 18px;
-      max-width: 680px;
-      font-size: 1.15rem;
+      max-width: 660px;
       font-weight: 800;
+      font-size: 1.12rem;
       color: #3d2478;
     }
 
-    .parade-strip {
+    .greeters-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
-      margin: 16px auto 22px;
+      margin: 14px auto 22px;
     }
 
-    .parade-animal {
-      width: 96px;
-      height: 112px;
+    .greeter-tile {
+      width: 102px;
+      height: 118px;
       border-radius: 26px;
       border: 4px solid #fff;
-      box-shadow: 0 7px 0 rgba(43, 25, 92, 0.16);
+      box-shadow: 0 6px 0 rgba(36, 18, 82, 0.14);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.2s ease;
     }
 
-    .parade-animal:hover { transform: scale(1.1) rotate(-3deg); }
-
-    .hero-actions {
+    .cta-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .play-big-btn {
-      font-size: 1.45rem;
-      padding: 16px 34px;
-      border-radius: 34px;
-    }
+    .play-cta { font-size: 1.4rem; padding: 15px 32px; border-radius: 34px; }
 
-    .section-title {
-      margin: 0 0 14px;
-      font-size: 1.5rem;
-      font-weight: 900;
-      color: #261257;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .worlds-grid {
+    .worlds-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
       gap: 18px;
     }
 
-    .world-card {
-      position: relative;
+    .w-box {
       border-radius: 32px;
       border: 5px solid #fff;
       padding: 18px;
       color: #fff;
-      box-shadow: var(--card-shadow);
-      overflow: hidden;
-      transition: transform 0.2s ease;
+      box-shadow: 0 8px 0 rgba(36, 18, 82, 0.18);
     }
 
-    .world-card:hover:not(.locked) { transform: translateY(-4px) scale(1.015); }
-    .world-card.locked { filter: grayscale(0.42) brightness(0.9); }
+    .w-box.locked { filter: grayscale(0.42) brightness(0.92); }
+    .bg-w-jungle { background: linear-gradient(155deg, #52eb9a 0%, #1eb572 62%, #118257 100%); }
+    .bg-w-savanna { background: linear-gradient(155deg, #ffe259 0%, #ffa029 62%, #e66e1e 100%); }
+    .bg-w-ocean { background: linear-gradient(155deg, #73f0ff 0%, #1db1e3 62%, #1078bd 100%); }
 
-    .world-jungle-bg { background: linear-gradient(155deg, #4ce694 0%, #19a86b 62%, #0e7853 100%); }
-    .world-savanna-bg { background: linear-gradient(155deg, #ffe052 0%, #ff9924 62%, #e06a1b 100%); }
-    .world-ocean-bg { background: linear-gradient(155deg, #66eeff 0%, #16a8db 62%, #0d74b5 100%); }
-
-    .world-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .world-name {
-      margin: 8px 0 4px;
-      font-size: 1.45rem;
-      font-weight: 900;
-      text-shadow: 0 3px 0 rgba(0,0,0,0.22);
-    }
-
-    .world-desc {
-      margin: 0 0 12px;
-      font-size: 0.98rem;
-      font-weight: 800;
-      text-shadow: 0 2px 0 rgba(0,0,0,0.18);
-    }
-
-    .stage-row {
+    .stage-btns {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+      margin: 12px 0;
     }
 
-    .stage-chip {
+    .st-btn {
       border: 3px solid #fff;
       border-radius: 18px;
       padding: 6px 11px;
       font-weight: 900;
       font-size: 0.88rem;
-      background: rgba(255,255,255,0.28);
+      background: rgba(255, 255, 255, 0.28);
       color: #fff;
       cursor: pointer;
     }
 
-    .stage-chip.active {
-      background: #fff;
-      color: #24134d;
-    }
+    .st-btn.active { background: #fff; color: #261454; }
 
-    .game-hud {
+    .hud-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -379,40 +306,35 @@
       margin-bottom: 14px;
     }
 
-    .hud-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .hud-badges { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .stat-pill {
-      background: linear-gradient(180deg, #fff 0%, #f1ebff 100%);
+    .hud-badge {
+      background: #fff;
       border: 3px solid #8e5cff;
       border-radius: 20px;
       padding: 7px 14px;
       font-weight: 900;
-      font-size: 0.98rem;
-      color: #28125c;
+      font-size: 0.96rem;
     }
 
-    .board {
+    .grid-board {
       display: grid;
       gap: 12px;
       justify-content: center;
-      margin: 8px auto 12px;
+      margin: 8px auto 10px;
     }
 
-    .board.cols-3 { grid-template-columns: repeat(3, minmax(92px, 155px)); }
-    .board.cols-4 { grid-template-columns: repeat(4, minmax(82px, 145px)); }
-    .board.cols-5 { grid-template-columns: repeat(5, minmax(72px, 130px)); }
+    .grid-board.c3 { grid-template-columns: repeat(3, minmax(92px, 155px)); }
+    .grid-board.c4 { grid-template-columns: repeat(4, minmax(82px, 145px)); }
+    .grid-board.c5 { grid-template-columns: repeat(5, minmax(72px, 130px)); }
 
-    .card-slot {
+    .m-card {
       aspect-ratio: 3 / 4;
       perspective: 1000px;
       cursor: pointer;
     }
 
-    .card-inner {
+    .m-inner {
       position: relative;
       width: 100%;
       height: 100%;
@@ -420,19 +342,19 @@
       transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
     }
 
-    .card-slot.flipped .card-inner,
-    .card-slot.matched .card-inner,
-    .card-slot.peek .card-inner {
+    .m-card.open .m-inner,
+    .m-card.done .m-inner,
+    .m-card.hint-show .m-inner {
       transform: rotateY(180deg);
     }
 
-    .card-face {
+    .m-face {
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
       border-radius: 24px;
       border: 4px solid #ffffff;
-      box-shadow: 0 7px 0 rgba(38, 20, 84, 0.2);
+      box-shadow: 0 7px 0 rgba(36, 18, 82, 0.18);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -441,198 +363,94 @@
       overflow: hidden;
     }
 
-    /* Χρώματα & στοιχεία καρτών ανά κόσμο και πίστα */
-    .card-back.theme-jungle.st-0 {
-      background: linear-gradient(145deg, #6bf59f 0%, #24c977 60%, #14965b 100%);
-    }
-    .card-back.theme-jungle.st-1 {
-      background: linear-gradient(145deg, #88f78b 0%, #2fd48c 60%, #128566 100%);
-    }
-    .card-back.theme-jungle.st-2 {
-      background: linear-gradient(145deg, #5ce8c6 0%, #1eb897 60%, #0f6e6e 100%);
-    }
+    /* Χρώμα κάρτας ανά κόσμο & πίστα */
+    .m-back.k-jungle.s0 { background: linear-gradient(145deg, #7df7ab 0%, #2fd17e 60%, #179c5e 100%); }
+    .m-back.k-jungle.s1 { background: linear-gradient(145deg, #96f799 0%, #34cc92 60%, #148a6b 100%); }
+    .m-back.k-jungle.s2 { background: linear-gradient(145deg, #6be8cf 0%, #22b89e 60%, #117373 100%); }
 
-    .card-back.theme-savanna.st-0 {
-      background: linear-gradient(145deg, #ffe66d 0%, #ffa928 60%, #f07818 100%);
-    }
-    .card-back.theme-savanna.st-1 {
-      background: linear-gradient(145deg, #ffd454 0%, #ff9326 60%, #e06119 100%);
-    }
-    .card-back.theme-savanna.st-2 {
-      background: linear-gradient(145deg, #ffc36b 0%, #f78238 60%, #c94e20 100%);
-    }
+    .m-back.k-savanna.s0 { background: linear-gradient(145deg, #ffea78 0%, #ffad2e 60%, #f07b18 100%); }
+    .m-back.k-savanna.s1 { background: linear-gradient(145deg, #ffd961 0%, #ff9729 60%, #e06419 100%); }
+    .m-back.k-savanna.s2 { background: linear-gradient(145deg, #ffc875 0%, #f7863b 60%, #c95220 100%); }
 
-    .card-back.theme-ocean.st-0 {
-      background: linear-gradient(145deg, #82f3ff 0%, #26c2eb 60%, #0e88c9 100%);
-    }
-    .card-back.theme-ocean.st-1 {
-      background: linear-gradient(145deg, #70e8ff 0%, #1ea8e0 60%, #0c6ab5 100%);
-    }
-    .card-back.theme-ocean.st-2 {
-      background: linear-gradient(145deg, #69d4ff 0%, #228fd6 60%, #10529e 100%);
-    }
+    .m-back.k-ocean.s0 { background: linear-gradient(145deg, #8cf5ff 0%, #29c5f0 60%, #0e88cc 100%); }
+    .m-back.k-ocean.s1 { background: linear-gradient(145deg, #78ebff 0%, #20abe3 60%, #0d6cb8 100%); }
+    .m-back.k-ocean.s2 { background: linear-gradient(145deg, #70d7ff 0%, #2492d9 60%, #1055a1 100%); }
 
-    .card-back-motif {
-      font-size: clamp(1.7rem, 3.8vw, 2.5rem);
-      line-height: 1;
-      filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.2));
-    }
-
-    .card-back-sub {
-      margin-top: 4px;
-      font-size: 0.75rem;
-      font-weight: 900;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.26);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .card-front {
+    .m-front {
       transform: rotateY(180deg);
-      background: linear-gradient(180deg, #ffffff 0%, #fff7db 100%);
+      background: #fff;
     }
-    .card-front.theme-jungle {
-      background: linear-gradient(180deg, #f3fff7 0%, #d4fce4 100%);
-      border-color: #34d682;
-    }
-    .card-front.theme-savanna {
-      background: linear-gradient(180deg, #fffdf2 0%, #ffeab8 100%);
-      border-color: #ffab2e;
-    }
-    .card-front.theme-ocean {
-      background: linear-gradient(180deg, #f2fdff 0%, #ccf5ff 100%);
-      border-color: #2bc4f3;
-    }
+    .m-front.k-jungle { background: linear-gradient(180deg, #f4fff8 0%, #d4fce5 100%); border-color: #36d684; }
+    .m-front.k-savanna { background: linear-gradient(180deg, #fffdf2 0%, #ffeab8 100%); border-color: #ffab2e; }
+    .m-front.k-ocean { background: linear-gradient(180deg, #f2fdff 0%, #ccf5ff 100%); border-color: #2bc4f3; }
 
-    .card-slot.matched .card-front {
-      box-shadow: 0 0 0 4px rgba(39, 214, 122, 0.45), 0 8px 0 rgba(20, 140, 80, 0.22);
-    }
-
-    .card-label {
-      margin-top: 4px;
+    .m-title {
+      margin-top: 3px;
       font-weight: 900;
-      font-size: clamp(0.75rem, 1.8vw, 0.95rem);
-      color: #24134d;
+      font-size: clamp(0.74rem, 1.8vw, 0.94rem);
       text-align: center;
-      line-height: 1.1;
     }
 
-    /* 3D Ζωάκια */
-    .animal-3d-wrap {
+    /* 3D Ζωάκι & Χαιρετισμός με το χεράκι */
+    .pet-3d {
       width: 72%;
       height: 64%;
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 500px;
-      transform-style: preserve-3d;
+      perspective: 520px;
     }
 
-    .animal-svg {
+    .pet-svg {
       width: 100%;
       height: 100%;
       overflow: visible;
       transform-style: preserve-3d;
       filter: drop-shadow(0 6px 4px rgba(34, 16, 72, 0.22));
-      transition: transform 0.25s ease;
     }
 
-    .greet-bounce {
-      animation: animal3DGreet 0.85s ease infinite;
+    .pet-arm-wave {
+      transform-origin: 90px 72px;
+      animation: armHi 0.55s ease-in-out infinite alternate;
     }
 
-    .greet-wave {
-      animation: animal3DWave 0.72s ease 2;
+    @keyframes armHi {
+      0% { transform: rotate(12deg); }
+      100% { transform: rotate(-38deg); }
     }
 
-    @keyframes animal3DGreet {
-      0%, 100% { transform: translateY(0) rotateY(0deg) rotateX(4deg) scale(1); }
-      25% { transform: translateY(-10px) rotateY(-16deg) rotateX(8deg) scale(1.08); }
-      50% { transform: translateY(-2px) rotateY(16deg) rotateX(4deg) scale(1.05); }
-      75% { transform: translateY(-8px) rotateY(-10deg) rotateX(6deg) scale(1.07); }
+    .pet-hop {
+      animation: pet3DHop 0.8s ease infinite;
     }
 
-    @keyframes animal3DWave {
-      0%, 100% { transform: rotateY(0deg) rotateZ(0deg) scale(1); }
-      30% { transform: rotateY(-20deg) rotateZ(-10deg) scale(1.12); }
-      65% { transform: rotateY(20deg) rotateZ(10deg) scale(1.12); }
+    @keyframes pet3DHop {
+      0%, 100% { transform: translateY(0) rotateY(0deg) scale(1); }
+      30% { transform: translateY(-9px) rotateY(-14deg) scale(1.07); }
+      70% { transform: translateY(-4px) rotateY(14deg) scale(1.05); }
     }
 
-    .library-grid {
+    .cards-2col {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
       gap: 14px;
     }
 
-    .lib-card {
+    .tile-item {
       border-radius: 26px;
       border: 4px solid #fff;
       padding: 12px 10px;
       text-align: center;
       background: linear-gradient(180deg, #fff 0%, #f3ecff 100%);
-      box-shadow: 0 6px 0 rgba(38, 20, 84, 0.14);
-      cursor: pointer;
-      transition: transform 0.16s ease;
-    }
-
-    .lib-card:hover { transform: translateY(-3px); }
-    .lib-card.locked-animal {
-      background: #e6e2f2;
-      opacity: 0.78;
-    }
-
-    .lib-name {
-      margin-top: 6px;
-      font-weight: 900;
-      font-size: 0.98rem;
-      color: #24134d;
-    }
-
-    .rewards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 14px;
-    }
-
-    .reward-tile {
-      border-radius: 26px;
-      border: 4px solid #fff;
-      padding: 14px 10px;
-      text-align: center;
-      background: linear-gradient(180deg, #fff9db 0%, #ffe38f 100%);
-      box-shadow: 0 6px 0 rgba(38, 20, 84, 0.16);
+      box-shadow: 0 6px 0 rgba(36, 18, 82, 0.14);
       cursor: pointer;
     }
 
-    .reward-tile.unearned {
-      background: #ece8f7;
-      opacity: 0.68;
-    }
+    .tile-item.locked-tile { background: #e7e3f2; opacity: 0.76; }
 
-    .reward-icon-big {
-      font-size: 2.3rem;
-      line-height: 1.1;
-    }
-
-    .reward-title {
-      margin-top: 6px;
-      font-weight: 900;
-      font-size: 0.98rem;
-      color: #24134d;
-    }
-
-    .reward-count {
-      margin-top: 4px;
-      font-weight: 900;
-      font-size: 0.9rem;
-      color: #7209b7;
-    }
-
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(25, 14, 58, 0.55);
+      background: rgba(24, 12, 56, 0.52);
       backdrop-filter: blur(4px);
       z-index: 60;
       display: none;
@@ -641,503 +459,328 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
 
-    .modal-box {
+    .modal-card {
       width: 100%;
-      max-width: 560px;
+      max-width: 540px;
       background: linear-gradient(180deg, #ffffff 0%, #fff5d6 100%);
       border: 6px solid #fff;
       border-radius: 36px;
       padding: 22px;
       text-align: center;
-      box-shadow: var(--card-shadow);
-    }
-
-    .win-animals {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin: 12px 0 16px;
-    }
-
-    .settings-row {
-      margin: 12px 0;
-      text-align: left;
-      font-weight: 900;
-      color: #24134d;
-    }
-
-    .settings-row input[type="range"] {
-      width: 100%;
-      accent-color: #ff2e93;
-      margin-top: 6px;
+      box-shadow: 0 12px 0 rgba(36, 18, 82, 0.22);
     }
 
     .hidden { display: none !important; }
   </style>
 </head>
-<body class="world-jungle stage-0">
-  <div class="fx-layer" id="magicLayer"></div>
+<body class="w-jungle p-0">
+  <div class="fx-layer" id="fxLayer"></div>
+  <div class="scenery-strip" id="sceneryStrip"></div>
   <canvas id="fireworksCanvas"></canvas>
 
-  <div class="app-shell">
-    <header class="top-bar">
-      <div class="brand-mini" onclick="goHome()">
-        <span style="font-size:1.7rem">🐾</span>
-        <div class="brand-mini-title">ANIMAL MEMORY WORLD</div>
-      </div>
-
-      <div class="top-controls">
-        <button class="toy-btn btn-yellow pill-btn" onclick="goHome()">🏠 <span data-i18n="home">Αρχική</span></button>
-        <button class="toy-btn btn-cyan pill-btn" onclick="openScreen('worlds')">🗺️ <span data-i18n="worlds">Κόσμοι</span></button>
-        <button class="toy-btn btn-green pill-btn" onclick="openScreen('library')">🐾 <span data-i18n="library">Ζωάκια</span></button>
-        <button class="toy-btn btn-purple pill-btn" onclick="openScreen('rewards')">🏆 <span data-i18n="rewards">Βραβεία</span></button>
-        <button class="toy-btn btn-pink pill-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
-        <button class="toy-btn btn-orange pill-btn" onclick="openModal('settingsModal')">⚙️</button>
-        <button class="toy-btn btn-cyan pill-btn" onclick="toggleLang()" id="langBtn">EN</button>
+  <div class="wrap">
+    <header class="nav-bar">
+      <div class="nav-brand" onclick="showHome()">🐾 ANIMAL MEMORY WORLD</div>
+      <div class="nav-group">
+        <button class="k-btn c-sun mini-btn" onclick="showHome()">🏠 <span data-t="home">Αρχική</span></button>
+        <button class="k-btn c-sky mini-btn" onclick="openView('worlds')">🗺️ <span data-t="worlds">Κόσμοι</span></button>
+        <button class="k-btn c-mint mini-btn" onclick="openView('animals')">🐾 <span data-t="animals">Ζωάκια</span></button>
+        <button class="k-btn c-berry mini-btn" onclick="openView('rewards')">🏆 <span data-t="rewards">Βραβεία</span></button>
+        <button class="k-btn c-pink mini-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+        <button class="k-btn c-peach mini-btn" onclick="openModal('settingsModal')">⚙️</button>
+        <button class="k-btn c-sky mini-btn" id="langBtn" onclick="toggleLang()">EN</button>
       </div>
     </header>
 
-    <!-- HOME SCREEN -->
-    <section id="screen-home" class="hero">
-      <div class="hero-badge" data-i18n="heroBadge">✨ Παιχνίδι Μνήμης για Παιδιά 4–6 Ετών ✨</div>
-      <h1 class="hero-title">ANIMAL MEMORY WORLD</h1>
-      <p class="hero-sub" id="heroSubtitle">Διάλεξε μαγικό κόσμο, βρες τα ζευγάρια με τα 3D ζωάκια που χαιρετάνε και κέρδισε αστέρια, κύπελλα και πυροτεχνήματα!</p>
-
-      <div class="parade-strip" id="homeParade"></div>
-
-      <div class="hero-actions">
-        <button class="toy-btn btn-green play-big-btn" onclick="quickPlay()">▶ <span data-i18n="playNow">ΠΑΙΞΕ ΤΩΡΑ!</span></button>
-        <button class="toy-btn btn-cyan" onclick="openScreen('worlds')">🗺️ <span data-i18n="chooseWorld">Διάλεξε Κόσμο</span></button>
-        <button class="toy-btn btn-purple" onclick="openScreen('rewards')">🏆 <span data-i18n="myRewards">Τα Βραβεία Μου</span></button>
+    <section id="view-home" class="card-box start-hero">
+      <div class="age-pill" data-t="ageTag">✨ Παιχνίδι Μνήμης 4–6 Ετών ✨</div>
+      <h1 class="main-title">ANIMAL MEMORY WORLD</h1>
+      <p class="sub-copy" id="subCopy">Διάλεξε κόσμο και πίστα, δες τα 3D ζωάκια που χαιρετάνε και μάζεψε αστέρια, κύπελλα και πυροτεχνήματα!</p>
+      <div class="greeters-row" id="greetersRow"></div>
+      <div class="cta-row">
+        <button class="k-btn c-mint play-cta" onclick="quickStart()">▶ <span data-t="play">ΠΑΙΞΕ!</span></button>
+        <button class="k-btn c-sky" onclick="openView('worlds')">🗺️ <span data-t="worlds">Κόσμοι</span></button>
+        <button class="k-btn c-berry" onclick="openView('rewards')">🏆 <span data-t="rewards">Βραβεία</span></button>
       </div>
     </section>
 
-    <!-- WORLDS SCREEN -->
-    <section id="screen-worlds" class="panel hidden">
-      <h2 class="section-title">🗺️ <span data-i18n="worldsTitle">Μαγικοί Κόσμοι & Πίστες</span></h2>
-      <div class="worlds-grid" id="worldsGrid"></div>
+    <section id="view-worlds" class="card-box hidden">
+      <h2 style="margin-top:0" data-t="worldsTitle">🗺️ Μαγικοί Κόσμοι & Πίστες</h2>
+      <div class="worlds-list" id="worldsList"></div>
     </section>
 
-    <!-- GAME SCREEN -->
-    <section id="screen-game" class="panel hidden">
-      <div class="game-hud">
-        <div class="hud-stats">
-          <div class="stat-pill" id="hudWorld">🌴 Μαγική Ζούγκλα</div>
-          <div class="stat-pill" id="hudStage">⭐ Πίστα 1</div>
-          <div class="stat-pill" id="hudPairs">🧩 0 / 3</div>
-          <div class="stat-pill" id="hudStars">⭐ 0</div>
-          <div class="stat-pill hidden" id="hudTimer">⏱️ 00:00</div>
+    <section id="view-game" class="card-box hidden">
+      <div class="hud-bar">
+        <div class="hud-badges">
+          <div class="hud-badge" id="bWorld">🌴 Μαγική Ζούγκλα</div>
+          <div class="hud-badge" id="bStage">⭐ Πίστα 1</div>
+          <div class="hud-badge" id="bPairs">🧩 0 / 3</div>
+          <div class="hud-badge" id="bStars">⭐ 0</div>
+          <div class="hud-badge hidden" id="bTimer">⏱️ 00:00</div>
         </div>
-        <div class="top-controls">
-          <button class="toy-btn btn-yellow pill-btn" onclick="useHint()">💡 <span data-i18n="hint">Βοήθεια</span></button>
-          <button class="toy-btn btn-cyan pill-btn" onclick="startLevel(currentWorldId, currentStageIndex)">🔄 <span data-i18n="restart">Ξανά</span></button>
-          <button class="toy-btn btn-pink pill-btn" onclick="openScreen('worlds')">🗺️ <span data-i18n="worlds">Κόσμοι</span></button>
+        <div class="nav-group">
+          <button class="k-btn c-sun mini-btn" onclick="giveHint()">💡 <span data-t="hint">Βοήθεια</span></button>
+          <button class="k-btn c-sky mini-btn" onclick="startStage(curWorld, curStage)">🔄 <span data-t="again">Ξανά</span></button>
+          <button class="k-btn c-pink mini-btn" onclick="openView('worlds')">🗺️ <span data-t="worlds">Κόσμοι</span></button>
         </div>
       </div>
-      <div class="board cols-3" id="gameBoard"></div>
+      <div class="grid-board c3" id="board"></div>
     </section>
 
-    <!-- ANIMAL LIBRARY SCREEN -->
-    <section id="screen-library" class="panel hidden">
-      <h2 class="section-title">🐾 <span id="libraryTitle">Βιβλιοθήκη Ζωάκων</span></h2>
-      <div class="library-grid" id="libraryGrid"></div>
+    <section id="view-animals" class="card-box hidden">
+      <h2 style="margin-top:0" id="animalsHeading">🐾 Ζωάκια</h2>
+      <div class="cards-2col" id="animalsList"></div>
     </section>
 
-    <!-- REWARDS LIBRARY SCREEN -->
-    <section id="screen-rewards" class="panel hidden">
-      <h2 class="section-title">🏆 <span data-i18n="rewardsTitle">Βιβλιοθήκη Επιβραβεύσεων & Θησαυρών</span></h2>
-      <div class="rewards-grid" id="rewardsGrid"></div>
+    <section id="view-rewards" class="card-box hidden">
+      <h2 style="margin-top:0" data-t="rewardsTitle">🏆 Βιβλιοθήκη Επιβραβεύσεων</h2>
+      <div class="cards-2col" id="rewardsList"></div>
     </section>
   </div>
 
-  <!-- STAGE COMPLETE & FIREWORKS MODAL -->
-  <div class="modal-backdrop" id="winModal">
-    <div class="modal-box">
-      <div style="font-size:2.4rem">🎆🎉🏆🎉🎆</div>
-      <h2 style="margin:6px 0;font-size:1.8rem;color:#24134d" id="winTitle">Μπράβο! Τέλειωσες την πίστα!</h2>
-      <p style="margin:0 0 8px;font-weight:800;color:#4b2b94" id="winRewardText">Κέρδισες νέο βραβείο!</p>
-      <div class="win-animals" id="winAnimals"></div>
+  <div class="modal-bg" id="winModal">
+    <div class="modal-card">
+      <div style="font-size:2.3rem">🎆🎉🏆🎉🎆</div>
+      <h2 style="margin:6px 0" id="winHeading">Μπράβο! Τέλειωσες την πίστα!</h2>
+      <p style="font-weight:800;color:#4b2b94" id="winMsg"></p>
+      <div id="winCast" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 16px"></div>
       <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
-        <button class="toy-btn btn-green pill-btn" id="nextStageBtn" onclick="nextStageOrWorld()">➡ <span data-i18n="nextStage">Επόμενη Πίστα</span></button>
-        <button class="toy-btn btn-purple pill-btn" onclick="closeModal('winModal');openScreen('rewards')">🏆 <span data-i18n="rewards">Βραβεία</span></button>
-        <button class="toy-btn btn-cyan pill-btn" onclick="closeModal('winModal');startLevel(currentWorldId, currentStageIndex)">🔄 <span data-i18n="restart">Ξανά</span></button>
+        <button class="k-btn c-mint mini-btn" onclick="goNext()">➡ <span data-t="next">Επόμενη</span></button>
+        <button class="k-btn c-berry mini-btn" onclick="closeModal('winModal');openView('rewards')">🏆 <span data-t="rewards">Βραβεία</span></button>
+        <button class="k-btn c-sky mini-btn" onclick="closeModal('winModal');startStage(curWorld, curStage)">🔄 <span data-t="again">Ξανά</span></button>
       </div>
     </div>
   </div>
 
-  <!-- SETTINGS MODAL -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-box">
-      <h2 style="margin-top:0;color:#24134d">⚙️ <span data-i18n="settingsTitle">Ρυθμίσεις</span></h2>
-      <div class="settings-row">
-        <label>🎵 <span data-i18n="musicVol">Ένταση Μουσικής</span>: <span id="musicVal">60%</span></label>
-        <input type="range" min="0" max="100" id="musicRange" oninput="updateVolumes()" />
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal-card">
+      <h2 style="margin-top:0" data-t="settings">⚙️ Ρυθμίσεις</h2>
+      <div style="text-align:left;font-weight:900;margin:12px 0">
+        <label>🎵 <span data-t="musicVol">Μουσική</span>: <span id="mVal">60%</span></label>
+        <input type="range" min="0" max="100" id="mRange" oninput="setVols()" style="width:100%" />
       </div>
-      <div class="settings-row">
-        <label>🔊 <span data-i18n="sfxVol">Ένταση Ήχων & Ζώων</span>: <span id="sfxVal">80%</span></label>
-        <input type="range" min="0" max="100" id="sfxRange" oninput="updateVolumes()" />
+      <div style="text-align:left;font-weight:900;margin:12px 0">
+        <label>🔊 <span data-t="sfxVol">Ήχοι & Ζωάκια</span>: <span id="sVal">80%</span></label>
+        <input type="range" min="0" max="100" id="sRange" oninput="setVols()" style="width:100%" />
       </div>
-      <div class="settings-row">
+      <div style="text-align:left;font-weight:900;margin:12px 0">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-          <input type="checkbox" id="timerToggle" onchange="updateTimerSetting()" />
-          <span>⏱️ <span data-i18n="showTimer">Εμφάνιση Χρονόμετρου</span></span>
+          <input type="checkbox" id="tCheck" onchange="setTimerOpt()" />
+          <span data-t="timerOpt">Χρονόμετρο</span>
         </label>
       </div>
-      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px">
-        <button class="toy-btn btn-green pill-btn" onclick="closeModal('settingsModal')">✔ OK</button>
-      </div>
+      <button class="k-btn c-mint mini-btn" onclick="closeModal('settingsModal')">✔ OK</button>
     </div>
   </div>
 
   <script>
-    const I18N = {
+    const TXT = {
       el: {
-        home: "Αρχική",
-        worlds: "Κόσμοι",
-        library: "Ζωάκια",
-        rewards: "Βραβεία",
-        heroBadge: "✨ Παιχνίδι Μνήμης για Παιδιά 4–6 Ετών ✨",
-        heroSub: "Διάλεξε μαγικό κόσμο, βρες τα ζευγάρια με τα 3D ζωάκια που χαιρετάνε και κέρδισε αστέρια, κύπελλα και πυροτεχνήματα!",
-        playNow: "ΠΑΙΞΕ ΤΩΡΑ!",
-        chooseWorld: "Διάλεξε Κόσμο",
-        myRewards: "Τα Βραβεία Μου",
-        worldsTitle: "Μαγικοί Κόσμοι & Πίστες",
-        hint: "Βοήθεια",
-        restart: "Ξανά",
-        rewardsTitle: "Βιβλιοθήκη Επιβραβεύσεων & Θησαυρών",
-        nextStage: "Επόμενη Πίστα",
-        settingsTitle: "Ρυθμίσεις",
-        musicVol: "Ένταση Μουσικής",
-        sfxVol: "Ένταση Ήχων & Ζώων",
-        showTimer: "Εμφάνιση Χρονόμετρου",
-        winTitle: "Μπράβο! Τέλειωσες την πίστα!",
-        locked: "Ξεκλειδώνει με τον προηγούμενο κόσμο",
-        playStage: "Παίξε",
-        pairsLabel: "Ζευγάρια",
-        stageLabel: "Πίστα",
-        earnedLabel: "Κερδήθηκαν"
+        home: "Αρχική", worlds: "Κόσμοι", animals: "Ζωάκια", rewards: "Βραβεία",
+        ageTag: "✨ Παιχνίδι Μνήμης 4–6 Ετών ✨",
+        sub: "Διάλεξε κόσμο και πίστα, δες τα 3D ζωάκια που χαιρετάνε και μάζεψε αστέρια, κύπελλα και πυροτεχνήματα!",
+        play: "ΠΑΙΞΕ!", worldsTitle: "🗺️ Μαγικοί Κόσμοι & Πίστες",
+        hint: "Βοήθεια", again: "Ξανά", rewardsTitle: "🏆 Βιβλιοθήκη Επιβραβεύσεων",
+        next: "Επόμενη", settings: "⚙️ Ρυθμίσεις", musicVol: "Μουσική",
+        sfxVol: "Ήχοι & Ζωάκια", timerOpt: "Χρονόμετρο",
+        win: "Μπράβο! Τέλειωσες την πίστα!", stage: "Πίστα", pairs: "Ζευγάρια",
+        playBtn: "Παίξε", lockMsg: "Ξεκλειδώνει με τον προηγούμενο κόσμο", earned: "Κερδήθηκαν"
       },
       en: {
-        home: "Home",
-        worlds: "Worlds",
-        library: "Animals",
-        rewards: "Rewards",
-        heroBadge: "✨ Memory Game for Kids Ages 4–6 ✨",
-        heroSub: "Pick a magic world, match waving 3D animal pairs, and win stars, cups, treasures, and fireworks!",
-        playNow: "PLAY NOW!",
-        chooseWorld: "Choose World",
-        myRewards: "My Rewards",
-        worldsTitle: "Magic Worlds & Stages",
-        hint: "Hint",
-        restart: "Restart",
-        rewardsTitle: "Rewards & Treasures Library",
-        nextStage: "Next Stage",
-        settingsTitle: "Settings",
-        musicVol: "Music Volume",
-        sfxVol: "Sound & Animal Volume",
-        showTimer: "Show Timer",
-        winTitle: "Awesome! Stage Complete!",
-        locked: "Unlock by finishing the previous world",
-        playStage: "Play",
-        pairsLabel: "Pairs",
-        stageLabel: "Stage",
-        earnedLabel: "Earned"
+        home: "Home", worlds: "Worlds", animals: "Animals", rewards: "Rewards",
+        ageTag: "✨ Memory Game Ages 4–6 ✨",
+        sub: "Pick a world and stage, see waving 3D animals, and win stars, cups, and fireworks!",
+        play: "PLAY!", worldsTitle: "🗺️ Magic Worlds & Stages",
+        hint: "Hint", again: "Again", rewardsTitle: "🏆 Rewards Library",
+        next: "Next", settings: "⚙️ Settings", musicVol: "Music",
+        sfxVol: "Sounds & Animals", timerOpt: "Timer",
+        win: "Awesome! Stage Complete!", stage: "Stage", pairs: "Pairs",
+        playBtn: "Play", lockMsg: "Unlock by finishing the previous world", earned: "Earned"
       }
     };
 
     const WORLDS = [
       {
-        id: "jungle",
-        icon: "🌴",
-        cardMotifs: ["🌿", "🍄", "✨"],
-        el: { name: "Μαγική Ζούγκλα", desc: "Φωτεινά μανιτάρια, χρυσόσκονη και χαρούμενα ζωάκια της ζούγκλας!" },
-        en: { name: "Magic Jungle", desc: "Glowing mushrooms, golden sparkles, and cheerful jungle friends!" },
+        id: "jungle", icon: "🌴", motif: ["🌿", "🍄", "✨"],
+        scenery: [
+          ["🍄", "🌿", "🌺", "🍃", "🍄", "🌿"],
+          ["✨", "🍄", "🌴", "🌺", "🍄", "✨"],
+          ["🦋", "🍄", "🌿", "🌸", "🍄", "🦋"]
+        ],
+        el: { name: "Μαγική Ζούγκλα", desc: "Μαγικά μανιτάρια, φύλλα και χαρμόσυνοι φίλοι!" },
+        en: { name: "Magic Jungle", desc: "Magic mushrooms, leaves, and happy pals!" },
         stages: [
-          { pairs: 3, cols: 3, rewardKey: "star" },
-          { pairs: 4, cols: 4, rewardKey: "gift" },
-          { pairs: 6, cols: 4, rewardKey: "medal" }
+          { pairs: 3, cols: 3, reward: "star" },
+          { pairs: 4, cols: 4, reward: "gift" },
+          { pairs: 6, cols: 4, reward: "medal" }
         ]
       },
       {
-        id: "savanna",
-        icon: "🦒",
-        cardMotifs: ["☀️", "🌾", "✨"],
-        el: { name: "Χρυσή Σαβάνα", desc: "Χρυσαφένιος ήλιος, μαγική ακακία και ήρωες της σαβάνας!" },
-        en: { name: "Golden Savanna", desc: "Golden sunset, magic acacia tree, and sunny savanna pals!" },
+        id: "savanna", icon: "🦒", motif: ["☀️", "🌾", "✨"],
+        scenery: [
+          ["☀️", "🌾", "🌵", "🌼", "🌾", "☀️"],
+          ["🌾", "🌻", "🪨", "🌾", "🌻", "🌾"],
+          ["🌅", "🌾", "✨", "🌵", "🌾", "🌅"]
+        ],
+        el: { name: "Χρυσή Σαβάνα", desc: "Χρυσαφένιος ήλιος, λιβάδια και παρέα της σαβάνας!" },
+        en: { name: "Golden Savanna", desc: "Golden sun, meadows, and savanna buddies!" },
         stages: [
-          { pairs: 6, cols: 4, rewardKey: "gem" },
-          { pairs: 8, cols: 4, rewardKey: "cup" },
-          { pairs: 10, cols: 5, rewardKey: "treasure" }
+          { pairs: 6, cols: 4, reward: "gem" },
+          { pairs: 8, cols: 4, reward: "cup" },
+          { pairs: 10, cols: 5, reward: "treasure" }
         ]
       },
       {
-        id: "ocean",
-        icon: "🐠",
-        cardMotifs: ["🫧", "🐚", "✨"],
-        el: { name: "Μαγικός Βυθός", desc: "Φωτεινά κοράλλια, μαγικές φυσαλίδες και θαλάσσιοι φίλοι!" },
-        en: { name: "Magic Ocean", desc: "Glowing corals, magic bubbles, and sparkling sea friends!" },
+        id: "ocean", icon: "🐠", motif: ["🫧", "🐚", "✨"],
+        scenery: [
+          ["🫧", "🪸", "🐚", "🫧", "🪸", "🫧"],
+          ["🐚", "🫧", "🌊", "🐚", "🫧", "🐚"],
+          ["✨", "🪸", "🫧", "🐚", "🪸", "✨"]
+        ],
+        el: { name: "Μαγικός Βυθός", desc: "Φυσαλίδες, κοράλλια και θαλασσινά ζωάκια!" },
+        en: { name: "Magic Ocean", desc: "Bubbles, corals, and sea friends!" },
         stages: [
-          { pairs: 10, cols: 5, rewardKey: "gem" },
-          { pairs: 12, cols: 4, rewardKey: "cup" },
-          { pairs: 15, cols: 5, rewardKey: "treasure" }
+          { pairs: 10, cols: 5, reward: "gem" },
+          { pairs: 12, cols: 4, reward: "cup" },
+          { pairs: 15, cols: 5, reward: "treasure" }
         ]
       }
     ];
 
     const ANIMALS = [
-      { id: "monkey", world: "jungle", el: "Μαϊμουδάκι", en: "Monkey", body: "#c46d22", belly: "#ffe2bd", ear: "#873600", pitch: 540 },
-      { id: "parrot", world: "jungle", el: "Παπαγάλος", en: "Parrot", body: "#1cd67a", belly: "#ffe84d", ear: "#ff3b7f", pitch: 760 },
-      { id: "toucan", world: "jungle", el: "Τουκάν", en: "Toucan", body: "#353954", belly: "#ffffff", ear: "#ff9f1c", pitch: 590 },
-      { id: "frog", world: "jungle", el: "Βατραχάκι", en: "Frog", body: "#38e54d", belly: "#e2ffc7", ear: "#22b838", pitch: 310 },
-      { id: "sloth", world: "jungle", el: "Βραδύποδας", en: "Sloth", body: "#cfa374", belly: "#faead4", ear: "#8d6e63", pitch: 260 },
-      { id: "tiger", world: "jungle", el: "Τίγρης", en: "Tiger", body: "#ff8514", belly: "#fff4de", ear: "#d9480f", pitch: 210 },
-
-      { id: "lion", world: "savanna", el: "Λιονταράκι", en: "Lion", body: "#ffbe3b", belly: "#fff6cf", ear: "#c85a17", pitch: 185 },
-      { id: "giraffe", world: "savanna", el: "Καμηλοπάρδαλη", en: "Giraffe", body: "#ffd86b", belly: "#fff9eb", ear: "#b5651d", pitch: 350 },
-      { id: "elephant", world: "savanna", el: "Ελεφαντάκι", en: "Elephant", body: "#94d2f2", belly: "#e8f9ff", ear: "#5fa8d3", pitch: 220 },
-      { id: "zebra", world: "savanna", el: "Ζέβρα", en: "Zebra", body: "#ffffff", belly: "#f8f9fa", ear: "#2b2d42", pitch: 420 },
-      { id: "cheetah", world: "savanna", el: "Τσιτάχ", en: "Cheetah", body: "#ffd23f", belly: "#fff7d1", ear: "#343a40", pitch: 490 },
-      { id: "meerkat", world: "savanna", el: "Σουρικάτα", en: "Meerkat", body: "#e3be98", belly: "#f5ebe0", ear: "#7f5539", pitch: 630 },
-
-      { id: "dolphin", world: "ocean", el: "Δελφίνι", en: "Dolphin", body: "#45c6ff", belly: "#e6f7ff", ear: "#0284c7", pitch: 720 },
-      { id: "octopus", world: "ocean", el: "Χταποδάκι", en: "Octopus", body: "#ff7ac0", belly: "#ffd6ec", ear: "#db2777", pitch: 440 },
-      { id: "clownfish", world: "ocean", el: "Ψαράκι Κλόουν", en: "Clownfish", body: "#ff753d", belly: "#ffffff", ear: "#d62828", pitch: 660 },
-      { id: "turtle", world: "ocean", el: "Χελώνα", en: "Sea Turtle", body: "#33d1c2", belly: "#d6faf6", ear: "#15998e", pitch: 295 },
-      { id: "whale", world: "ocean", el: "Φαλαινίτσα", en: "Whale", body: "#6b6ee0", belly: "#e8ecff", ear: "#4361ee", pitch: 165 },
-      { id: "seahorse", world: "ocean", el: "Ιππόκαμπος", en: "Seahorse", body: "#ffd86b", belly: "#fff6bd", ear: "#f77f00", pitch: 690 },
-      { id: "crab", world: "ocean", el: "Καβουράκι", en: "Crab", body: "#ff5978", belly: "#ffc2ce", ear: "#c9184a", pitch: 520 },
-      { id: "starfish", world: "ocean", el: "Αστερίας", en: "Starfish", body: "#ffa726", belly: "#ffd180", ear: "#e76f51", pitch: 610 }
+      { id: "monkey", w: "jungle", el: "Μαϊμουδάκι", en: "Monkey", body: "#c46d22", belly: "#ffe2bd", ear: "#873600", pitch: 540 },
+      { id: "parrot", w: "jungle", el: "Παπαγάλος", en: "Parrot", body: "#1cd67a", belly: "#ffe84d", ear: "#ff3b7f", pitch: 760 },
+      { id: "toucan", w: "jungle", el: "Τουκάν", en: "Toucan", body: "#353954", belly: "#ffffff", ear: "#ff9f1c", pitch: 590 },
+      { id: "frog", w: "jungle", el: "Βατραχάκι", en: "Frog", body: "#38e54d", belly: "#e2ffc7", ear: "#22b838", pitch: 310 },
+      { id: "sloth", w: "jungle", el: "Βραδύποδας", en: "Sloth", body: "#cfa374", belly: "#faead4", ear: "#8d6e63", pitch: 260 },
+      { id: "tiger", w: "jungle", el: "Τίγρης", en: "Tiger", body: "#ff8514", belly: "#fff4de", ear: "#d9480f", pitch: 210 },
+      { id: "lion", w: "savanna", el: "Λιονταράκι", en: "Lion", body: "#ffbe3b", belly: "#fff6cf", ear: "#c85a17", pitch: 185 },
+      { id: "giraffe", w: "savanna", el: "Καμηλοπάρδαλη", en: "Giraffe", body: "#ffd86b", belly: "#fff9eb", ear: "#b5651d", pitch: 350 },
+      { id: "elephant", w: "savanna", el: "Ελεφαντάκι", en: "Elephant", body: "#94d2f2", belly: "#e8f9ff", ear: "#5fa8d3", pitch: 220 },
+      { id: "zebra", w: "savanna", el: "Ζέβρα", en: "Zebra", body: "#ffffff", belly: "#f8f9fa", ear: "#2b2d42", pitch: 420 },
+      { id: "cheetah", w: "savanna", el: "Τσιτάχ", en: "Cheetah", body: "#ffd23f", belly: "#fff7d1", ear: "#343a40", pitch: 490 },
+      { id: "meerkat", w: "savanna", el: "Σουρικάτα", en: "Meerkat", body: "#e3be98", belly: "#f5ebe0", ear: "#7f5539", pitch: 630 },
+      { id: "dolphin", w: "ocean", el: "Δελφίνι", en: "Dolphin", body: "#45c6ff", belly: "#e6f7ff", ear: "#0284c7", pitch: 720 },
+      { id: "octopus", w: "ocean", el: "Χταποδάκι", en: "Octopus", body: "#ff7ac0", belly: "#ffd6ec", ear: "#db2777", pitch: 440 },
+      { id: "clownfish", w: "ocean", el: "Ψαράκι Κλόουν", en: "Clownfish", body: "#ff753d", belly: "#ffffff", ear: "#d62828", pitch: 660 },
+      { id: "turtle", w: "ocean", el: "Χελώνα", en: "Sea Turtle", body: "#33d1c2", belly: "#d6faf6", ear: "#15998e", pitch: 295 },
+      { id: "whale", w: "ocean", el: "Φαλαινίτσα", en: "Whale", body: "#6b6ee0", belly: "#e8ecff", ear: "#4361ee", pitch: 165 },
+      { id: "seahorse", w: "ocean", el: "Ιππόκαμπος", en: "Seahorse", body: "#ffd86b", belly: "#fff6bd", ear: "#f77f00", pitch: 690 },
+      { id: "crab", w: "ocean", el: "Καβουράκι", en: "Crab", body: "#ff5978", belly: "#ffc2ce", ear: "#c9184a", pitch: 520 },
+      { id: "starfish", w: "ocean", el: "Αστερίας", en: "Starfish", body: "#ffa726", belly: "#ffd180", ear: "#e76f51", pitch: 610 }
     ];
 
-    const REWARD_TYPES = [
+    const REWARDS = [
       { key: "star", icon: "⭐", el: "Χρυσό Αστέρι", en: "Golden Star" },
-      { key: "cup", icon: "🏆", el: "Κύπελλο Πρωταθλητή", en: "Champion Cup" },
-      { key: "medal", icon: "🥇", el: "Μετάλλιο Μνήμης", en: "Memory Medal" },
-      { key: "treasure", icon: "🧰", el: "Μαγικός Θησαυρός", en: "Magic Treasure" },
-      { key: "gem", icon: "💎", el: "Φωτεινό Διαμάντι", en: "Sparkling Gem" },
-      { key: "gift", icon: "🎁", el: "Χαρούμενο Δωράκι", en: "Happy Gift" }
+      { key: "cup", icon: "🏆", el: "Κύπελλο", en: "Champion Cup" },
+      { key: "medal", icon: "🥇", el: "Μετάλλιο", en: "Memory Medal" },
+      { key: "treasure", icon: "🧰", el: "Θησαυρός", en: "Magic Treasure" },
+      { key: "gem", icon: "💎", el: "Διαμάντι", en: "Sparkling Gem" },
+      { key: "gift", icon: "🎁", el: "Δωράκι", en: "Happy Gift" }
     ];
 
-    const state = {
-      lang: "el",
-      muted: false,
-      musicVol: 0.6,
-      sfxVol: 0.8,
-      showTimer: false,
-      unlockedWorlds: ["jungle"],
-      completedStages: {},
-      discoveredAnimals: ["monkey", "lion", "dolphin"],
-      rewards: { star: 1, cup: 0, medal: 0, treasure: 0, gem: 0, gift: 0 }
+    const data = {
+      lang: "el", muted: false, mVol: 0.6, sVol: 0.8, timer: false,
+      unlocked: ["jungle"], found: ["monkey", "lion", "dolphin"],
+      bag: { star: 1, cup: 0, medal: 0, treasure: 0, gem: 0, gift: 0 }
     };
 
-    function loadState() {
+    function loadData() {
       try {
-        const saved = JSON.parse(localStorage.getItem("amw_save_v1") || "null");
-        if (saved) Object.assign(state, saved);
+        const s = JSON.parse(localStorage.getItem("amw_v2") || "null");
+        if (s) Object.assign(data, s);
       } catch (e) {}
     }
-
-    function saveState() {
-      try {
-        localStorage.setItem("amw_save_v1", JSON.stringify(state));
-      } catch (e) {}
+    function saveData() {
+      try { localStorage.setItem("amw_v2", JSON.stringify(data)); } catch (e) {}
     }
 
-    // PWA Manifest & Mobile App Icon (μόνο για εγκατάσταση στο κινητό)
-    function setupMobileAppIconManifest() {
+    // Εικονίδιο μόνο για εγκατάσταση στο κινητό
+    function initMobileIcon() {
       const c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 512;
+      c.width = 512; c.height = 512;
       const ctx = c.getContext("2d");
-
-      const grad = ctx.createLinearGradient(0, 0, 512, 512);
-      grad.addColorStop(0, "#ff78c4");
-      grad.addColorStop(0.5, "#ffe052");
-      grad.addColorStop(1, "#4ce3ff");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 512, 512);
-
-      const badges = [
-        { x: 155, y: 185, r: 96, emoji: "🐵", bg: "#27d67a" },
-        { x: 357, y: 185, r: 96, emoji: "🦁", bg: "#ff9f1c" },
-        { x: 256, y: 348, r: 112, emoji: "🐬", bg: "#0096c7" }
-      ];
-      badges.forEach(b => {
+      const g = ctx.createLinearGradient(0, 0, 512, 512);
+      g.addColorStop(0, "#ff78c4"); g.addColorStop(0.5, "#ffe052"); g.addColorStop(1, "#4ce3ff");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+      [
+        { x: 155, y: 185, r: 96, e: "🐵", bg: "#27d67a" },
+        { x: 357, y: 185, r: 96, e: "🦁", bg: "#ff9f1c" },
+        { x: 256, y: 348, r: 112, e: "🐬", bg: "#0096c7" }
+      ].forEach(b => {
         ctx.fillStyle = b.bg;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 14;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 14; ctx.strokeStyle = "#fff"; ctx.stroke();
         ctx.font = `${Math.round(b.r * 1.15)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(b.emoji, b.x, b.y + 6);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(b.e, b.x, b.y + 6);
       });
-
-      const iconDataUrl = c.toDataURL("image/png");
-
-      const appleLink = document.createElement("link");
-      appleLink.rel = "apple-touch-icon";
-      appleLink.href = iconDataUrl;
-      document.head.appendChild(appleLink);
-
-      const manifest = {
-        name: "ANIMAL MEMORY WORLD",
-        short_name: "AnimalMemory",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#ffe678",
-        theme_color: "#ff6ec7",
-        icons: [
-          { src: iconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      const manifestLink = document.createElement("link");
-      manifestLink.rel = "manifest";
-      manifestLink.href = URL.createObjectURL(blob);
-      document.head.appendChild(manifestLink);
+      const url = c.toDataURL("image/png");
+      const apple = document.createElement("link");
+      apple.rel = "apple-touch-icon"; apple.href = url;
+      document.head.appendChild(apple);
+      const man = document.createElement("link");
+      man.rel = "manifest";
+      man.href = URL.createObjectURL(new Blob([JSON.stringify({
+        name: "ANIMAL MEMORY WORLD", short_name: "AnimalMemory",
+        start_url: "./", display: "standalone", background_color: "#fff08a",
+        theme_color: "#ff70c8",
+        icons: [{ src: url, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+      })], { type: "application/manifest+json" }));
+      document.head.appendChild(man);
     }
 
-    // Web Audio Engine
-    let audioCtx = null;
-    let musicInterval = null;
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+    let actx = null, bgLoop = null;
+    function wakeAudio() {
+      if (!actx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) actx = new C();
       }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
+      if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+      if (!bgLoop && actx) {
+        const notes = [392, 440, 523.25, 659.25];
+        let i = 0;
+        bgLoop = setInterval(() => {
+          if (data.muted || data.mVol <= 0.01 || !actx) return;
+          const now = actx.currentTime;
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(notes[i++ % notes.length], now);
+          g.gain.setValueAtTime(Math.max(0.0008, data.mVol * 0.045), now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.4);
+          o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + 0.42);
+        }, 550);
       }
-      startBackgroundMusic();
     }
 
-    function playTone(freq, duration = 0.18, type = "sine", volScale = 1, delay = 0) {
-      if (state.muted || !audioCtx) return;
-      const now = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      const v = Math.max(0.001, state.sfxVol * volScale * 0.22);
-      gain.gain.setValueAtTime(v, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+    function beep(freq, dur = 0.16, type = "sine", delay = 0) {
+      if (data.muted || !actx) return;
+      const now = actx.currentTime + delay;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(Math.max(0.001, data.sVol * 0.22), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + dur + 0.02);
     }
 
-    function playCardFlip() {
-      ensureAudio();
-      playTone(460, 0.09, "triangle", 0.7);
-      playTone(620, 0.09, "triangle", 0.7, 0.06);
-    }
-
-    function playMatchSound(animal) {
-      ensureAudio();
-      const p = animal?.pitch || 520;
-      playTone(p, 0.14, "sine", 0.9, 0);
-      playTone(p * 1.25, 0.18, "triangle", 0.9, 0.1);
-      playTone(784, 0.22, "sine", 0.8, 0.2);
-    }
-
-    function playGentleRetry() {
-      ensureAudio();
-      playTone(330, 0.14, "sine", 0.6, 0);
-      playTone(294, 0.16, "sine", 0.55, 0.11);
-    }
-
-    function playCelebrationFanfare() {
-      ensureAudio();
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-      notes.forEach((n, idx) => playTone(n, 0.25, "triangle", 1, idx * 0.11));
-    }
-
-    function startBackgroundMusic() {
-      if (musicInterval || !audioCtx) return;
-      const scales = {
-        jungle: [392.0, 440.0, 523.25, 659.25, 523.25],
-        savanna: [329.63, 392.0, 493.88, 587.33, 493.88],
-        ocean: [261.63, 329.63, 392.0, 523.25, 392.0]
-      };
-      let step = 0;
-      musicInterval = setInterval(() => {
-        if (state.muted || state.musicVol <= 0.01 || !audioCtx) return;
-        const w = document.body.className.includes("savanna") ? "savanna"
-                : document.body.className.includes("ocean") ? "ocean" : "jungle";
-        const notes = scales[w];
-        const freq = notes[step % notes.length];
-        step++;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        const v = Math.max(0.0008, state.musicVol * 0.045);
-        gain.gain.setValueAtTime(v, now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.45);
-      }, 540);
-    }
-
-    function toggleMute() {
-      state.muted = !state.muted;
-      document.getElementById("muteBtn").textContent = state.muted ? "🔇" : "🔊";
-      saveState();
-    }
-
-    function toggleLang() {
-      state.lang = state.lang === "el" ? "en" : "el";
-      document.getElementById("langBtn").textContent = state.lang === "el" ? "EN" : "ΕΛ";
-      applyI18n();
-      renderAll();
-      saveState();
-    }
-
-    function applyI18n() {
-      const dict = I18N[state.lang];
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.textContent = dict[key];
-      });
-      document.getElementById("heroSubtitle").textContent = dict.heroSub;
-      document.getElementById("winTitle").textContent = dict.winTitle;
-      document.getElementById("libraryTitle").textContent =
-        state.lang === "el"
-          ? `Βιβλιοθήκη Ζωάκων (${state.discoveredAnimals.length}/${ANIMALS.length})`
-          : `Animal Library (${state.discoveredAnimals.length}/${ANIMALS.length})`;
-    }
-
-    // 3D Ζωάκι SVG με φωτισμό, όγκο και χαιρετισμό
-    function renderAnimalSVG(animal, waveClass = "") {
-      const gradId = `g_${animal.id}_${Math.random().toString(36).slice(2, 6)}`;
+    function petSVG(a, extraClass = "", waving = false) {
+      const gid = `g_${a.id}_${Math.random().toString(36).slice(2, 6)}`;
       return `
-        <div class="animal-3d-wrap">
-          <svg class="animal-svg ${waveClass}" viewBox="0 0 120 120">
+        <div class="pet-3d">
+          <svg class="pet-svg ${extraClass}" viewBox="0 0 120 120">
             <defs>
-              <radialGradient id="${gradId}" cx="35%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
-                <stop offset="35%" stop-color="${animal.body}" stop-opacity="1"/>
-                <stop offset="100%" stop-color="${animal.ear}" stop-opacity="0.95"/>
+              <radialGradient id="${gid}" cx="35%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+                <stop offset="36%" stop-color="${a.body}" stop-opacity="1"/>
+                <stop offset="100%" stop-color="${a.ear}" stop-opacity="0.95"/>
               </radialGradient>
             </defs>
-            <ellipse cx="60" cy="108" rx="34" ry="7" fill="rgba(25,12,56,0.22)"/>
-            <circle cx="25" cy="30" r="16" fill="${animal.ear}" stroke="#fff" stroke-width="3.5"/>
-            <circle cx="95" cy="30" r="16" fill="${animal.ear}" stroke="#fff" stroke-width="3.5"/>
-            <ellipse cx="60" cy="64" rx="35" ry="38" fill="url(#${gradId})" stroke="#fff" stroke-width="3.5"/>
-            <ellipse cx="60" cy="75" rx="21" ry="21" fill="${animal.belly}"/>
+            <ellipse cx="60" cy="108" rx="34" ry="7" fill="rgba(25,12,56,0.2)"/>
+            <circle cx="25" cy="30" r="16" fill="${a.ear}" stroke="#fff" stroke-width="3.5"/>
+            <circle cx="95" cy="30" r="16" fill="${a.ear}" stroke="#fff" stroke-width="3.5"/>
+            <ellipse cx="60" cy="64" rx="35" ry="38" fill="url(#${gid})" stroke="#fff" stroke-width="3.5"/>
+            <ellipse cx="60" cy="75" rx="21" ry="21" fill="${a.belly}"/>
             <circle cx="46" cy="54" r="8.5" fill="#fff"/>
             <circle cx="74" cy="54" r="8.5" fill="#fff"/>
             <circle cx="47" cy="55" r="4.8" fill="#1d0e42"/>
@@ -1147,511 +790,343 @@
             <circle cx="34" cy="66" r="6.5" fill="#ff7597" opacity="0.75"/>
             <circle cx="86" cy="66" r="6.5" fill="#ff7597" opacity="0.75"/>
             <path d="M48 71 Q60 83 72 71" fill="none" stroke="#1d0e42" stroke-width="4" stroke-linecap="round"/>
-            <path d="M90 74 Q110 56 105 40" fill="none" stroke="${animal.ear}" stroke-width="7.5" stroke-linecap="round"/>
+            <g class="${waving ? "pet-arm-wave" : ""}">
+              <path d="M88 74 Q110 56 106 39" fill="none" stroke="${a.ear}" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="106" cy="38" r="7" fill="${a.body}" stroke="#fff" stroke-width="2.5"/>
+            </g>
           </svg>
         </div>
       `;
     }
 
-    function renderHomeParade() {
-      const strip = document.getElementById("homeParade");
-      const sample = [
-        ANIMALS[0], ANIMALS[1], ANIMALS[6], ANIMALS[8], ANIMALS[12], ANIMALS[13]
-      ];
-      const colors = ["#ffe6ec", "#e3faf0", "#fff4db", "#e3f6ff", "#f3e8ff", "#ffe8f5"];
-      strip.innerHTML = sample.map((a, idx) => `
-        <div class="parade-animal" style="background:${colors[idx % colors.length]}" onclick="greetSampleAnimal('${a.id}', this)">
-          ${renderAnimalSVG(a, "greet-bounce")}
-          <span style="font-size:0.78rem;font-weight:900">${a[state.lang]}</span>
+    function applyStageScenery(wId, sIdx) {
+      document.body.className = `w-${wId} p-${sIdx}`;
+      const w = WORLDS.find(x => x.id === wId) || WORLDS[0];
+      const row = w.scenery[sIdx % w.scenery.length];
+      document.getElementById("sceneryStrip").innerHTML = row.map(e => `<span>${e}</span>`).join("");
+
+      const layer = document.getElementById("fxLayer");
+      layer.innerHTML = "";
+      const items = w.motif;
+      for (let i = 0; i < 14; i++) {
+        const d = document.createElement("div");
+        d.className = "sky-spark";
+        d.textContent = items[i % items.length];
+        d.style.fontSize = `${18 + Math.random() * 14}px`;
+        d.style.left = `${Math.random() * 100}%`;
+        d.style.animationDuration = `${6.5 + Math.random() * 6}s`;
+        d.style.animationDelay = `${Math.random() * 4}s`;
+        layer.appendChild(d);
+      }
+    }
+
+    function renderHome() {
+      const picks = [ANIMALS[0], ANIMALS[1], ANIMALS[6], ANIMALS[8], ANIMALS[12], ANIMALS[13]];
+      const bg = ["#ffe6ec", "#e3faf0", "#fff4db", "#e3f6ff", "#f3e8ff", "#ffe8f5"];
+      document.getElementById("greetersRow").innerHTML = picks.map((a, idx) => `
+        <div class="greeter-tile" style="background:${bg[idx]}" onclick="sayHi('${a.id}')">
+          ${petSVG(a, "pet-hop", true)}
+          <span style="font-size:0.78rem;font-weight:900">${a[data.lang]}</span>
         </div>
       `).join("");
     }
 
-    function greetSampleAnimal(id, el) {
-      ensureAudio();
+    function sayHi(id) {
+      wakeAudio();
       const a = ANIMALS.find(x => x.id === id);
       if (!a) return;
-      playMatchSound(a);
-      const svg = el ? el.querySelector(".animal-svg") : null;
-      if (svg) {
-        svg.classList.remove("greet-wave");
-        void svg.offsetWidth;
-        svg.classList.add("greet-wave");
-      }
-      if (!state.discoveredAnimals.includes(id)) {
-        state.discoveredAnimals.push(id);
-        saveState();
-      }
+      beep(a.pitch, 0.14, "sine", 0);
+      beep(a.pitch * 1.25, 0.18, "triangle", 0.1);
+      if (!data.found.includes(id)) { data.found.push(id); saveData(); }
     }
 
-    const selectedStageByWorld = { jungle: 0, savanna: 0, ocean: 0 };
+    const chosenStage = { jungle: 0, savanna: 0, ocean: 0 };
 
     function renderWorlds() {
-      const grid = document.getElementById("worldsGrid");
-      const dict = I18N[state.lang];
-      grid.innerHTML = WORLDS.map(w => {
-        const unlocked = state.unlockedWorlds.includes(w.id);
-        const stIdx = selectedStageByWorld[w.id] || 0;
-        const st = w.stages[stIdx];
-        const bgClass = w.id === "jungle" ? "world-jungle-bg"
-                      : w.id === "savanna" ? "world-savanna-bg" : "world-ocean-bg";
+      const t = TXT[data.lang];
+      document.getElementById("worldsList").innerHTML = WORLDS.map(w => {
+        const open = data.unlocked.includes(w.id);
+        const si = chosenStage[w.id] || 0;
+        const st = w.stages[si];
         return `
-          <div class="world-card ${bgClass} ${unlocked ? "" : "locked"}">
-            <div class="world-header">
-              <span style="font-size:2.3rem">${w.icon}</span>
-              <span style="font-weight:900;background:rgba(0,0,0,0.22);padding:5px 12px;border-radius:16px">
-                ${unlocked ? `🧩 ${st.pairs} ${dict.pairsLabel}` : "🔒"}
-              </span>
+          <div class="w-box bg-w-${w.id} ${open ? "" : "locked"}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:2.2rem">${w.icon}</span>
+              <span style="font-weight:900;background:rgba(0,0,0,0.2);padding:4px 12px;border-radius:14px">${open ? `🧩 ${st.pairs}` : "🔒"}</span>
             </div>
-            <h3 class="world-name">${w[state.lang].name}</h3>
-            <p class="world-desc">${w[state.lang].desc}</p>
-            <div class="stage-row">
-              ${w.stages.map((s, idx) => `
-                <button class="stage-chip ${idx === stIdx ? "active" : ""}" onclick="selectStage('${w.id}', ${idx})">
-                  ${dict.stageLabel} ${idx + 1} (${s.pairs * 2})
-                </button>
+            <h3 style="margin:8px 0 4px;font-size:1.4rem">${w[data.lang].name}</h3>
+            <p style="margin:0 0 8px;font-weight:800;font-size:0.95rem">${w[data.lang].desc}</p>
+            <div class="stage-btns">
+              ${w.stages.map((s, i) => `
+                <button class="st-btn ${i === si ? "active" : ""}" onclick="chosenStage['${w.id}']=${i};renderWorlds()">${t.stage} ${i + 1} (${s.pairs * 2})</button>
               `).join("")}
             </div>
-            ${unlocked
-              ? `<button class="toy-btn btn-green pill-btn" style="width:100%" onclick="startLevel('${w.id}', ${stIdx})">▶ ${dict.playStage}</button>`
-              : `<div style="font-weight:900;padding:8px;background:rgba(0,0,0,0.25);border-radius:16px;text-align:center">🔒 ${dict.locked}</div>`
+            ${open
+              ? `<button class="k-btn c-mint mini-btn" style="width:100%" onclick="startStage('${w.id}', ${si})">▶ ${t.playBtn}</button>`
+              : `<div style="font-weight:900;padding:8px;background:rgba(0,0,0,0.24);border-radius:16px;text-align:center">🔒 ${t.lockMsg}</div>`
             }
           </div>
         `;
       }).join("");
     }
 
-    function selectStage(worldId, stageIdx) {
-      selectedStageByWorld[worldId] = stageIdx;
-      renderWorlds();
+    let curWorld = "jungle", curStage = 0, deck = [], picked = [], matched = 0, locked = false, stars = 0, secs = 0, clock = null;
+
+    function quickStart() {
+      wakeAudio();
+      startStage(data.unlocked[data.unlocked.length - 1] || "jungle", 0);
     }
 
-    function applyWorldStageTheme(worldId, stageIdx) {
-      document.body.className = `world-${worldId} stage-${stageIdx}`;
-      spawnMagicParticles(worldId, stageIdx);
-    }
+    function startStage(wId, sIdx) {
+      wakeAudio();
+      curWorld = wId; curStage = sIdx;
+      const w = WORLDS.find(x => x.id === wId);
+      const st = w.stages[sIdx];
+      applyStageScenery(wId, sIdx);
+      openView("game");
 
-    // Gameplay State
-    let currentWorldId = "jungle";
-    let currentStageIndex = 0;
-    let deck = [];
-    let flippedIndices = [];
-    let matchedCount = 0;
-    let lockBoard = false;
-    let levelStars = 0;
-    let timerSeconds = 0;
-    let timerInterval = null;
+      let pool = ANIMALS.filter(a => a.w === wId);
+      if (pool.length < st.pairs) pool = pool.concat(ANIMALS.filter(a => !pool.includes(a)));
+      const pairAnimals = shuffle(pool).slice(0, st.pairs);
+      deck = shuffle([...pairAnimals, ...pairAnimals].map((a, i) => ({ i, a, ok: false })));
+      picked = []; matched = 0; locked = false; stars = 0;
 
-    function quickPlay() {
-      ensureAudio();
-      const wId = state.unlockedWorlds[state.unlockedWorlds.length - 1] || "jungle";
-      startLevel(wId, 0);
-    }
-
-    function startLevel(worldId, stageIdx) {
-      ensureAudio();
-      currentWorldId = worldId;
-      currentStageIndex = stageIdx;
-      const world = WORLDS.find(w => w.id === worldId);
-      const stage = world.stages[stageIdx];
-
-      applyWorldStageTheme(worldId, stageIdx);
-      openScreen("game");
-
-      let pool = ANIMALS.filter(a => a.world === worldId);
-      if (pool.length < stage.pairs) {
-        const extra = ANIMALS.filter(a => !pool.includes(a));
-        pool = pool.concat(extra);
-      }
-      const chosen = shuffleArray(pool).slice(0, stage.pairs);
-      deck = shuffleArray([...chosen, ...chosen].map((animal, idx) => ({
-        uid: idx,
-        animal,
-        matched: false
-      })));
-
-      flippedIndices = [];
-      matchedCount = 0;
-      lockBoard = false;
-      levelStars = 0;
-
-      clearInterval(timerInterval);
-      timerSeconds = 0;
-      updateHud(world, stage);
-
-      const timerEl = document.getElementById("hudTimer");
-      timerEl.classList.toggle("hidden", !state.showTimer);
-      if (state.showTimer) {
-        timerInterval = setInterval(() => {
-          timerSeconds++;
-          const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
-          const s = String(timerSeconds % 60).padStart(2, "0");
-          timerEl.textContent = `⏱️ ${m}:${s}`;
+      clearInterval(clock); secs = 0;
+      const tb = document.getElementById("bTimer");
+      tb.classList.toggle("hidden", !data.timer);
+      if (data.timer) {
+        clock = setInterval(() => {
+          secs++;
+          tb.textContent = `⏱️ ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
         }, 1000);
       }
+      refreshHud(w, st);
 
-      const motif = world.cardMotifs[stageIdx % world.cardMotifs.length];
-      const stageTag = `${I18N[state.lang].stageLabel} ${stageIdx + 1}`;
-
-      const board = document.getElementById("gameBoard");
-      board.className = `board cols-${stage.cols}`;
+      const motif = w.motif[sIdx % w.motif.length];
+      const board = document.getElementById("board");
+      board.className = `grid-board c${st.cols}`;
       board.innerHTML = deck.map((item, idx) => `
-        <div class="card-slot" data-idx="${idx}" onclick="onCardClick(${idx})">
-          <div class="card-inner">
-            <div class="card-face card-back theme-${worldId} st-${stageIdx}">
-              <div class="card-back-motif">${motif}</div>
-              <div class="card-back-sub">${stageTag}</div>
+        <div class="m-card" data-idx="${idx}" onclick="flipCard(${idx})">
+          <div class="m-inner">
+            <div class="m-face m-back k-${wId} s${sIdx}">
+              <div style="font-size:2rem">${motif}</div>
+              <div style="font-size:0.74rem;font-weight:900;color:#fff;background:rgba(255,255,255,0.28);padding:2px 8px;border-radius:999px;margin-top:4px">${TXT[data.lang].stage} ${sIdx + 1}</div>
             </div>
-            <div class="card-face card-front theme-${worldId}">
-              ${renderAnimalSVG(item.animal, "")}
-              <div class="card-label">${item.animal[state.lang]}</div>
+            <div class="m-face m-front k-${wId}">
+              ${petSVG(item.a, "", false)}
+              <div class="m-title">${item.a[data.lang]}</div>
             </div>
           </div>
         </div>
       `).join("");
-
-      playCardFlip();
+      beep(520, 0.09, "triangle", 0);
     }
 
-    function updateHud(world, stage) {
-      const dict = I18N[state.lang];
-      document.getElementById("hudWorld").textContent = `${world.icon} ${world[state.lang].name}`;
-      document.getElementById("hudStage").textContent = `⭐ ${dict.stageLabel} ${currentStageIndex + 1}`;
-      document.getElementById("hudPairs").textContent = `🧩 ${matchedCount} / ${stage.pairs}`;
-      document.getElementById("hudStars").textContent = `⭐ ${levelStars}`;
+    function refreshHud(w, st) {
+      const t = TXT[data.lang];
+      document.getElementById("bWorld").textContent = `${w.icon} ${w[data.lang].name}`;
+      document.getElementById("bStage").textContent = `⭐ ${t.stage} ${curStage + 1}`;
+      document.getElementById("bPairs").textContent = `🧩 ${matched} / ${st.pairs}`;
+      document.getElementById("bStars").textContent = `⭐ ${stars}`;
     }
 
-    function onCardClick(idx) {
-      if (lockBoard) return;
-      const slot = document.querySelector(`.card-slot[data-idx="${idx}"]`);
-      if (!slot || slot.classList.contains("flipped") || slot.classList.contains("matched")) return;
+    function flipCard(idx) {
+      if (locked) return;
+      const el = document.querySelector(`.m-card[data-idx="${idx}"]`);
+      if (!el || el.classList.contains("open") || el.classList.contains("done")) return;
+      wakeAudio();
+      beep(600, 0.08, "triangle", 0);
+      el.classList.add("open");
+      picked.push(idx);
 
-      ensureAudio();
-      playCardFlip();
-      slot.classList.add("flipped");
-      flippedIndices.push(idx);
-
-      if (flippedIndices.length === 2) {
-        lockBoard = true;
-        const [i1, i2] = flippedIndices;
-        const c1 = deck[i1];
-        const c2 = deck[i2];
-        const s1 = document.querySelector(`.card-slot[data-idx="${i1}"]`);
-        const s2 = document.querySelector(`.card-slot[data-idx="${i2}"]`);
-
-        if (c1.animal.id === c2.animal.id) {
-          c1.matched = true;
-          c2.matched = true;
-          matchedCount++;
-          levelStars++;
-          if (!state.discoveredAnimals.includes(c1.animal.id)) {
-            state.discoveredAnimals.push(c1.animal.id);
-          }
-          saveState();
-
-          s1.classList.add("matched");
-          s2.classList.add("matched");
-          const svg1 = s1.querySelector(".animal-svg");
-          const svg2 = s2.querySelector(".animal-svg");
-          if (svg1) svg1.classList.add("greet-bounce");
-          if (svg2) svg2.classList.add("greet-bounce");
-
-          playMatchSound(c1.animal);
-          const world = WORLDS.find(w => w.id === currentWorldId);
-          updateHud(world, world.stages[currentStageIndex]);
-
-          flippedIndices = [];
-          lockBoard = false;
-
-          if (matchedCount === world.stages[currentStageIndex].pairs) {
-            onStageComplete(world, world.stages[currentStageIndex]);
-          }
+      if (picked.length === 2) {
+        locked = true;
+        const [aIdx, bIdx] = picked;
+        const ca = deck[aIdx], cb = deck[bIdx];
+        const ea = document.querySelector(`.m-card[data-idx="${aIdx}"]`);
+        const eb = document.querySelector(`.m-card[data-idx="${bIdx}"]`);
+        if (ca.a.id === cb.a.id) {
+          ca.ok = cb.ok = true;
+          matched++; stars++;
+          if (!data.found.includes(ca.a.id)) data.found.push(ca.a.id);
+          saveData();
+          ea.classList.add("done"); eb.classList.add("done");
+          ea.querySelector(".pet-svg").classList.add("pet-hop");
+          eb.querySelector(".pet-svg").classList.add("pet-hop");
+          sayHi(ca.a.id);
+          const w = WORLDS.find(x => x.id === curWorld);
+          refreshHud(w, w.stages[curStage]);
+          picked = []; locked = false;
+          if (matched === w.stages[curStage].pairs) finishStage(w, w.stages[curStage]);
         } else {
           setTimeout(() => {
-            playGentleRetry();
-            s1.classList.remove("flipped");
-            s2.classList.remove("flipped");
-            flippedIndices = [];
-            lockBoard = false;
-          }, 780);
+            beep(300, 0.14, "sine", 0);
+            ea.classList.remove("open"); eb.classList.remove("open");
+            picked = []; locked = false;
+          }, 760);
         }
       }
     }
 
-    function useHint() {
-      if (lockBoard) return;
-      const unm = deck
-        .map((item, idx) => ({ item, idx }))
-        .filter(x => !x.item.matched);
-      if (unm.length < 2) return;
-
-      lockBoard = true;
-      const targetId = unm[0].item.animal.id;
-      const pairSlots = unm
-        .filter(x => x.item.animal.id === targetId)
-        .slice(0, 2)
-        .map(x => document.querySelector(`.card-slot[data-idx="${x.idx}"]`));
-
-      pairSlots.forEach(s => s && s.classList.add("peek"));
-      playTone(680, 0.16, "triangle", 0.8);
-
-      setTimeout(() => {
-        pairSlots.forEach(s => s && s.classList.remove("peek"));
-        lockBoard = false;
-      }, 950);
+    function giveHint() {
+      if (locked) return;
+      const rem = deck.map((x, idx) => ({ x, idx })).filter(o => !o.x.ok);
+      if (rem.length < 2) return;
+      locked = true;
+      const id = rem[0].x.a.id;
+      const els = rem.filter(o => o.x.a.id === id).slice(0, 2).map(o => document.querySelector(`.m-card[data-idx="${o.idx}"]`));
+      els.forEach(e => e && e.classList.add("hint-show"));
+      beep(700, 0.15, "triangle", 0);
+      setTimeout(() => { els.forEach(e => e && e.classList.remove("hint-show")); locked = false; }, 900);
     }
 
-    function onStageComplete(world, stage) {
-      clearInterval(timerInterval);
-      const rKey = stage.rewardKey || "star";
-      state.rewards[rKey] = (state.rewards[rKey] || 0) + 1;
-      state.rewards.star = (state.rewards.star || 0) + levelStars;
-
-      const stageKey = `${currentWorldId}-${currentStageIndex}`;
-      state.completedStages[stageKey] = true;
-
-      const wIdx = WORLDS.findIndex(w => w.id === currentWorldId);
-      if (currentStageIndex === world.stages.length - 1 && wIdx + 1 < WORLDS.length) {
-        const nextW = WORLDS[wIdx + 1].id;
-        if (!state.unlockedWorlds.includes(nextW)) {
-          state.unlockedWorlds.push(nextW);
-        }
+    function finishStage(w, st) {
+      clearInterval(clock);
+      const rk = st.reward;
+      data.bag[rk] = (data.bag[rk] || 0) + 1;
+      data.bag.star = (data.bag.star || 0) + stars;
+      const wi = WORLDS.findIndex(x => x.id === curWorld);
+      if (curStage === w.stages.length - 1 && wi + 1 < WORLDS.length) {
+        const nw = WORLDS[wi + 1].id;
+        if (!data.unlocked.includes(nw)) data.unlocked.push(nw);
       }
-      saveState();
+      saveData();
+      [523, 659, 784, 1046].forEach((f, idx) => beep(f, 0.22, "triangle", idx * 0.1));
+      boomFireworks(3500);
 
-      playCelebrationFanfare();
-      launchFireworksShow(3600);
-
-      const rMeta = REWARD_TYPES.find(r => r.key === rKey) || REWARD_TYPES[0];
-      document.getElementById("winRewardText").textContent =
-        state.lang === "el"
-          ? `Κέρδισες ${rMeta.icon} ${rMeta.el} και +${levelStars} ⭐!`
-          : `You earned ${rMeta.icon} ${rMeta.en} and +${levelStars} ⭐!`;
-
-      const uniqueAnimals = [];
-      deck.forEach(d => {
-        if (!uniqueAnimals.some(u => u.id === d.animal.id)) uniqueAnimals.push(d.animal);
-      });
-      document.getElementById("winAnimals").innerHTML = uniqueAnimals.slice(0, 8).map(a => `
-        <div style="width:70px;height:76px;text-align:center">
-          ${renderAnimalSVG(a, "greet-bounce")}
-        </div>
+      const rm = REWARDS.find(r => r.key === rk) || REWARDS[0];
+      document.getElementById("winMsg").textContent = `${rm.icon} ${rm[data.lang]} + ${stars} ⭐`;
+      const uniq = [];
+      deck.forEach(d => { if (!uniq.some(u => u.id === d.a.id)) uniq.push(d.a); });
+      document.getElementById("winCast").innerHTML = uniq.slice(0, 8).map(a => `
+        <div style="width:72px;height:78px">${petSVG(a, "pet-hop", true)}</div>
       `).join("");
-
       openModal("winModal");
     }
 
-    function nextStageOrWorld() {
+    function goNext() {
       closeModal("winModal");
-      const wIdx = WORLDS.findIndex(w => w.id === currentWorldId);
-      const world = WORLDS[wIdx];
-      if (currentStageIndex + 1 < world.stages.length) {
-        startLevel(world.id, currentStageIndex + 1);
-      } else if (wIdx + 1 < WORLDS.length && state.unlockedWorlds.includes(WORLDS[wIdx + 1].id)) {
-        startLevel(WORLDS[wIdx + 1].id, 0);
-      } else {
-        openScreen("worlds");
-      }
+      const wi = WORLDS.findIndex(x => x.id === curWorld);
+      const w = WORLDS[wi];
+      if (curStage + 1 < w.stages.length) startStage(w.id, curStage + 1);
+      else if (wi + 1 < WORLDS.length && data.unlocked.includes(WORLDS[wi + 1].id)) startStage(WORLDS[wi + 1].id, 0);
+      else openView("worlds");
     }
 
-    // Fireworks Canvas
-    const fwCanvas = document.getElementById("fireworksCanvas");
-    const fwCtx = fwCanvas.getContext("2d");
-    let particles = [];
-    let fwAnimId = null;
+    const fwC = document.getElementById("fireworksCanvas"), fwX = fwC.getContext("2d");
+    let sparks = [], raf = null;
+    function fitFw() { fwC.width = innerWidth; fwC.height = innerHeight; }
+    addEventListener("resize", fitFw); fitFw();
 
-    function resizeFireworks() {
-      fwCanvas.width = window.innerWidth;
-      fwCanvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeFireworks);
-    resizeFireworks();
-
-    function spawnBurst(x, y) {
-      const palette = ["#ff2e93", "#ffd426", "#18d2ff", "#27d67a", "#b56cff", "#ff8c24"];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
-        const speed = 2.2 + Math.random() * 5.2;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          color: palette[i % palette.length],
-          alpha: 1,
-          size: 4 + Math.random() * 4
-        });
-      }
-    }
-
-    function launchFireworksShow(durationMs = 3500) {
-      const start = Date.now();
-      const burstTimer = setInterval(() => {
-        spawnBurst(
-          fwCanvas.width * (0.2 + Math.random() * 0.6),
-          fwCanvas.height * (0.18 + Math.random() * 0.35)
-        );
-        if (Date.now() - start > durationMs) clearInterval(burstTimer);
+    function boomFireworks(ms = 3200) {
+      const start = Date.now(), cols = ["#ff2e93", "#ffd426", "#18d2ff", "#27d67a", "#b56cff"];
+      const timer = setInterval(() => {
+        const bx = fwC.width * (0.2 + Math.random() * 0.6), by = fwC.height * (0.18 + Math.random() * 0.34);
+        for (let i = 0; i < 32; i++) {
+          const ang = (Math.PI * 2 * i) / 32, spd = 2 + Math.random() * 5;
+          sparks.push({ x: bx, y: by, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, c: cols[i % cols.length], a: 1, r: 4 + Math.random() * 3.5 });
+        }
+        if (Date.now() - start > ms) clearInterval(timer);
       }, 360);
-
-      if (!fwAnimId) {
-        const loop = () => {
-          fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
-          particles.forEach(p => {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.08;
-            p.alpha -= 0.016;
-            if (p.alpha > 0) {
-              fwCtx.globalAlpha = Math.max(0, p.alpha);
-              fwCtx.fillStyle = p.color;
-              fwCtx.beginPath();
-              fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-              fwCtx.fill();
+      if (!raf) {
+        const step = () => {
+          fwX.clearRect(0, 0, fwC.width, fwC.height);
+          sparks.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.a -= 0.016;
+            if (p.a > 0) {
+              fwX.globalAlpha = Math.max(0, p.a); fwX.fillStyle = p.c;
+              fwX.beginPath(); fwX.arc(p.x, p.y, p.r, 0, Math.PI * 2); fwX.fill();
             }
           });
-          fwCtx.globalAlpha = 1;
-          particles = particles.filter(p => p.alpha > 0);
-          if (particles.length > 0 || Date.now() - start <= durationMs) {
-            fwAnimId = requestAnimationFrame(loop);
-          } else {
-            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
-            fwAnimId = null;
-          }
+          fwX.globalAlpha = 1;
+          sparks = sparks.filter(p => p.a > 0);
+          if (sparks.length || Date.now() - start <= ms) raf = requestAnimationFrame(step);
+          else { fwX.clearRect(0, 0, fwC.width, fwC.height); raf = null; }
         };
-        fwAnimId = requestAnimationFrame(loop);
+        raf = requestAnimationFrame(step);
       }
     }
 
-    function spawnMagicParticles(worldId, stageIdx = 0) {
-      const layer = document.getElementById("magicLayer");
-      layer.innerHTML = "";
-      const sets = {
-        jungle: [
-          ["#fff59d", "#a5ffbe", "#ffffff"],
-          ["#ffe082", "#80ffd4", "#ffffff"],
-          ["#d1c4e9", "#80ffdb", "#fff9c4"]
-        ],
-        savanna: [
-          ["#fff9c4", "#ffd54f", "#ffffff"],
-          ["#ffe082", "#ffab91", "#ffffff"],
-          ["#ffd180", "#f48fb1", "#fff9c4"]
-        ],
-        ocean: [
-          ["#e0ffff", "#80deea", "#ffffff"],
-          ["#b2ebf2", "#82b1ff", "#ffffff"],
-          ["#b9f6ca", "#80d8ff", "#ffffff"]
-        ]
-      };
-      const colors = (sets[worldId] || sets.jungle)[stageIdx % 3];
-      for (let i = 0; i < 16; i++) {
-        const orb = document.createElement("div");
-        orb.className = "magic-orb";
-        const size = 10 + Math.random() * 14 + stageIdx * 2;
-        orb.style.width = `${size}px`;
-        orb.style.height = `${size}px`;
-        orb.style.left = `${Math.random() * 100}%`;
-        orb.style.background = colors[i % colors.length];
-        orb.style.animationDuration = `${6.5 + Math.random() * 6}s`;
-        orb.style.animationDelay = `${Math.random() * 4}s`;
-        layer.appendChild(orb);
-      }
-    }
-
-    function renderLibrary() {
-      const grid = document.getElementById("libraryGrid");
-      grid.innerHTML = ANIMALS.map(a => {
-        const unlocked = state.discoveredAnimals.includes(a.id);
+    function renderAnimals() {
+      document.getElementById("animalsHeading").textContent = `🐾 ${TXT[data.lang].animals} (${data.found.length}/${ANIMALS.length})`;
+      document.getElementById("animalsList").innerHTML = ANIMALS.map(a => {
+        const ok = data.found.includes(a.id);
         return `
-          <div class="lib-card ${unlocked ? "" : "locked-animal"}" onclick="greetSampleAnimal('${a.id}', this);renderLibrary()">
-            ${renderAnimalSVG(a, unlocked ? "greet-bounce" : "")}
-            <div class="lib-name">${unlocked ? a[state.lang] : "❓"}</div>
+          <div class="tile-item ${ok ? "" : "locked-tile"}" onclick="sayHi('${a.id}');renderAnimals()">
+            ${petSVG(a, ok ? "pet-hop" : "", ok)}
+            <div style="margin-top:6px;font-weight:900">${ok ? a[data.lang] : "❓"}</div>
           </div>
         `;
       }).join("");
     }
 
     function renderRewards() {
-      const grid = document.getElementById("rewardsGrid");
-      const dict = I18N[state.lang];
-      grid.innerHTML = REWARD_TYPES.map(r => {
-        const count = state.rewards[r.key] || 0;
+      document.getElementById("rewardsList").innerHTML = REWARDS.map(r => {
+        const n = data.bag[r.key] || 0;
         return `
-          <div class="reward-tile ${count > 0 ? "" : "unearned"}" onclick="playCelebrationFanfare();launchFireworksShow(1400)">
-            <div class="reward-icon-big">${r.icon}</div>
-            <div class="reward-title">${r[state.lang]}</div>
-            <div class="reward-count">${dict.earnedLabel}: ${count}</div>
+          <div class="tile-item ${n > 0 ? "" : "locked-tile"}" onclick="boomFireworks(1200)">
+            <div style="font-size:2.2rem">${r.icon}</div>
+            <div style="font-weight:900;margin-top:4px">${r[data.lang]}</div>
+            <div style="font-weight:900;color:#7209b7;font-size:0.9rem;margin-top:3px">${TXT[data.lang].earned}: ${n}</div>
           </div>
         `;
       }).join("");
     }
 
-    function openScreen(name) {
-      ["home", "worlds", "game", "library", "rewards"].forEach(s => {
-        document.getElementById(`screen-${s}`).classList.toggle("hidden", s !== name);
+    function openView(v) {
+      ["home", "worlds", "game", "animals", "rewards"].forEach(k => {
+        document.getElementById(`view-${k}`).classList.toggle("hidden", k !== v);
       });
-      if (name === "worlds") renderWorlds();
-      if (name === "library") renderLibrary();
-      if (name === "rewards") renderRewards();
+      if (v === "worlds") renderWorlds();
+      if (v === "animals") renderAnimals();
+      if (v === "rewards") renderRewards();
     }
 
-    function goHome() {
-      document.body.className = "";
-      spawnMagicParticles("jungle", 0);
-      openScreen("home");
+    function showHome() {
+      applyStageScenery("jungle", 0);
+      openView("home");
     }
 
     function openModal(id) {
       if (id === "settingsModal") {
-        document.getElementById("musicRange").value = Math.round(state.musicVol * 100);
-        document.getElementById("sfxRange").value = Math.round(state.sfxVol * 100);
-        document.getElementById("musicVal").textContent = `${Math.round(state.musicVol * 100)}%`;
-        document.getElementById("sfxVal").textContent = `${Math.round(state.sfxVol * 100)}%`;
-        document.getElementById("timerToggle").checked = state.showTimer;
+        document.getElementById("mRange").value = Math.round(data.mVol * 100);
+        document.getElementById("sRange").value = Math.round(data.sVol * 100);
+        document.getElementById("mVal").textContent = `${Math.round(data.mVol * 100)}%`;
+        document.getElementById("sVal").textContent = `${Math.round(data.sVol * 100)}%`;
+        document.getElementById("tCheck").checked = data.timer;
       }
       document.getElementById(id).classList.add("open");
     }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function setVols() {
+      data.mVol = Number(document.getElementById("mRange").value) / 100;
+      data.sVol = Number(document.getElementById("sRange").value) / 100;
+      document.getElementById("mVal").textContent = `${Math.round(data.mVol * 100)}%`;
+      document.getElementById("sVal").textContent = `${Math.round(data.sVol * 100)}%`;
+      saveData();
+    }
+    function setTimerOpt() { data.timer = document.getElementById("tCheck").checked; saveData(); }
+    function toggleMute() { data.muted = !data.muted; document.getElementById("muteBtn").textContent = data.muted ? "🔇" : "🔊"; saveData(); }
+    function toggleLang() { data.lang = data.lang === "el" ? "en" : "el"; document.getElementById("langBtn").textContent = data.lang === "el" ? "EN" : "ΕΛ"; syncLabels(); saveData(); }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
+    function syncLabels() {
+      const t = TXT[data.lang];
+      document.querySelectorAll("[data-t]").forEach(el => { const k = el.getAttribute("data-t"); if (t[k]) el.textContent = t[k]; });
+      document.getElementById("subCopy").textContent = t.sub;
+      document.getElementById("winHeading").textContent = t.win;
+      renderHome(); renderWorlds(); renderAnimals(); renderRewards();
     }
 
-    function updateVolumes() {
-      const m = Number(document.getElementById("musicRange").value);
-      const s = Number(document.getElementById("sfxRange").value);
-      state.musicVol = m / 100;
-      state.sfxVol = s / 100;
-      document.getElementById("musicVal").textContent = `${m}%`;
-      document.getElementById("sfxVal").textContent = `${s}%`;
-      saveState();
+    function shuffle(a) {
+      const b = a.slice();
+      for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+      return b;
     }
 
-    function updateTimerSetting() {
-      state.showTimer = document.getElementById("timerToggle").checked;
-      saveState();
-    }
-
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function renderAll() {
-      applyI18n();
-      renderHomeParade();
-      renderWorlds();
-      renderLibrary();
-      renderRewards();
-    }
-
-    loadState();
-    setupMobileAppIconManifest();
-    spawnMagicParticles("jungle", 0);
-    renderAll();
+    loadData();
+    initMobileIcon();
+    applyStageScenery("jungle", 0);
+    syncLabels();
   </script>
 </body>
 </html>
