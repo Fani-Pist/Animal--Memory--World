@@ -1,0 +1,1522 @@
+﻿<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff5ea8" />
+  <title>ANIMAL MEMORY WORLD</title>
+  <style>
+    :root {
+      --pink: #ff5ea8;
+      --yellow: #ffd426;
+      --cyan: #18d2ff;
+      --purple: #8e5cff;
+      --green: #27d67a;
+      --orange: #ff8c24;
+      --card-shadow: 0 8px 0 rgba(36, 19, 77, 0.24), 0 14px 24px rgba(24, 12, 56, 0.22);
+      --toy-border: 4px solid #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+      color: #24134d;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #ff7eb6 0%, #ffd659 48%, #5ce1ff 100%);
+    }
+
+    body.world-jungle {
+      background: radial-gradient(circle at 20% 15%, #b8ff66 0%, transparent 38%),
+                  radial-gradient(circle at 85% 20%, #7dffb3 0%, transparent 40%),
+                  linear-gradient(180deg, #17a86b 0%, #0d6e4c 58%, #073f2d 100%);
+    }
+
+    body.world-savanna {
+      background: radial-gradient(circle at 50% 18%, #fff176 0%, transparent 45%),
+                  radial-gradient(circle at 80% 35%, #ff9e44 0%, transparent 42%),
+                  linear-gradient(180deg, #ff7b54 0%, #ffb238 56%, #d96b1c 100%);
+    }
+
+    body.world-ocean {
+      background: radial-gradient(circle at 50% 10%, #9ef7ff 0%, transparent 42%),
+                  radial-gradient(circle at 20% 60%, #4d7cff 0%, transparent 45%),
+                  linear-gradient(180deg, #00b4d8 0%, #0077b6 58%, #032b5e 100%);
+    }
+
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    .magic-orb {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatMagic linear infinite;
+      opacity: 0.85;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.85));
+    }
+
+    @keyframes floatMagic {
+      0% { transform: translateY(105vh) scale(0.7) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.9; }
+      100% { transform: translateY(-12vh) scale(1.2) rotate(360deg); opacity: 0; }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
+    }
+
+    .toy-btn {
+      border: var(--toy-border);
+      border-radius: 26px;
+      padding: 12px 20px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 7px 0 rgba(29, 14, 66, 0.28), 0 12px 20px rgba(29, 14, 66, 0.18);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-shadow: 0 2px 0 rgba(29, 14, 66, 0.35);
+    }
+
+    .toy-btn:hover { transform: translateY(-2px) scale(1.02); }
+    .toy-btn:active {
+      transform: translateY(5px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(29, 14, 66, 0.28);
+    }
+
+    .btn-pink { background: linear-gradient(180deg, #ff79b8 0%, #f5388e 100%); }
+    .btn-yellow { background: linear-gradient(180deg, #ffe34d 0%, #ffb703 100%); color: #2b1600; text-shadow: none; }
+    .btn-cyan { background: linear-gradient(180deg, #4ce3ff 0%, #0096c7 100%); }
+    .btn-green { background: linear-gradient(180deg, #4cf296 0%, #14b866 100%); }
+    .btn-purple { background: linear-gradient(180deg, #a97dff 0%, #6b38e6 100%); }
+    .btn-orange { background: linear-gradient(180deg, #ffa94d 0%, #f76707 100%); }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 4px solid #fff;
+      border-radius: 32px;
+      padding: 10px 16px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-mini-title {
+      font-weight: 900;
+      font-size: 1.15rem;
+      background: linear-gradient(90deg, #ff2e93, #ff8c00, #0096c7, #7b2cbf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 9px 14px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 5px solid #ffffff;
+      border-radius: 36px;
+      padding: 22px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero {
+      text-align: center;
+      background: linear-gradient(160deg, rgba(255,255,255,0.97) 0%, rgba(255,246,214,0.96) 55%, rgba(226,250,255,0.97) 100%);
+      border: 6px solid #fff;
+      border-radius: 42px;
+      padding: 26px 20px 28px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #ff5ea8, #ff9f1c, #2ec4b6);
+      color: #fff;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 4px 0 10px;
+      font-size: clamp(2.1rem, 5.4vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      background: linear-gradient(90deg, #ff2a85, #ff8800, #00a8e8, #7209b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 rgba(255,255,255,0.95));
+    }
+
+    .hero-sub {
+      margin: 0 auto 18px;
+      max-width: 680px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #3d2478;
+    }
+
+    .parade-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px auto 22px;
+    }
+
+    .parade-animal {
+      width: 92px;
+      height: 106px;
+      border-radius: 26px;
+      border: 4px solid #fff;
+      box-shadow: 0 6px 0 rgba(36, 19, 77, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .parade-animal:hover { transform: scale(1.1) rotate(-3deg); }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .play-big-btn {
+      font-size: 1.45rem;
+      padding: 16px 34px;
+      border-radius: 34px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #261257;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .worlds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 18px;
+    }
+
+    .world-card {
+      position: relative;
+      border-radius: 32px;
+      border: 5px solid #fff;
+      padding: 18px;
+      color: #fff;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .world-card:hover:not(.locked) { transform: translateY(-4px) scale(1.015); }
+    .world-card.locked { filter: grayscale(0.45) brightness(0.86); }
+
+    .world-jungle-bg { background: linear-gradient(155deg, #27d67a 0%, #0d8a5b 60%, #074d35 100%); }
+    .world-savanna-bg { background: linear-gradient(155deg, #ffd13b 0%, #ff8811 60%, #c84b08 100%); }
+    .world-ocean-bg { background: linear-gradient(155deg, #38e8ff 0%, #0088cc 60%, #05397a 100%); }
+
+    .world-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .world-name {
+      margin: 8px 0 4px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      text-shadow: 0 3px 0 rgba(0,0,0,0.25);
+    }
+
+    .world-desc {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.22);
+    }
+
+    .stage-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stage-chip {
+      border: 3px solid #fff;
+      border-radius: 18px;
+      padding: 6px 11px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .stage-chip.active {
+      background: #fff;
+      color: #24134d;
+    }
+
+    .game-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: linear-gradient(180deg, #fff 0%, #f1ebff 100%);
+      border: 3px solid #8e5cff;
+      border-radius: 20px;
+      padding: 7px 14px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: #28125c;
+    }
+
+    .board {
+      display: grid;
+      gap: 12px;
+      justify-content: center;
+      margin: 8px auto 12px;
+    }
+
+    .board.cols-3 { grid-template-columns: repeat(3, minmax(92px, 155px)); }
+    .board.cols-4 { grid-template-columns: repeat(4, minmax(82px, 145px)); }
+    .board.cols-5 { grid-template-columns: repeat(5, minmax(72px, 130px)); }
+
+    .card-slot {
+      aspect-ratio: 3 / 4;
+      perspective: 900px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .card-slot.flipped .card-inner,
+    .card-slot.matched .card-inner,
+    .card-slot.peek .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 24px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 7px 0 rgba(29, 14, 66, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .card-back {
+      background: linear-gradient(145deg, #ff5ea8 0%, #8e5cff 55%, #18d2ff 100%);
+      color: #fff;
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      text-shadow: 0 3px 0 rgba(29,14,66,0.35);
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #ffffff 0%, #fff6d6 100%);
+    }
+
+    .card-slot.matched .card-front {
+      background: linear-gradient(180deg, #e8fff3 0%, #b8ffd9 100%);
+      border-color: #27d67a;
+    }
+
+    .card-label {
+      margin-top: 4px;
+      font-weight: 900;
+      font-size: clamp(0.75rem, 1.8vw, 0.95rem);
+      color: #24134d;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .animal-svg {
+      width: 68%;
+      height: 62%;
+      overflow: visible;
+    }
+
+    .greet-bounce {
+      animation: animalGreet 0.78s ease infinite;
+    }
+
+    .greet-wave {
+      animation: animalWave 0.68s ease 2;
+    }
+
+    @keyframes animalGreet {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-10px) rotate(-6deg) scale(1.06); }
+      50% { transform: translateY(0) rotate(6deg) scale(1.04); }
+      75% { transform: translateY(-7px) rotate(-4deg) scale(1.06); }
+    }
+
+    @keyframes animalWave {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      30% { transform: rotate(-12deg) scale(1.1); }
+      65% { transform: rotate(12deg) scale(1.1); }
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 14px;
+    }
+
+    .lib-card {
+      border-radius: 26px;
+      border: 4px solid #fff;
+      padding: 12px 10px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff 0%, #f3ecff 100%);
+      box-shadow: 0 6px 0 rgba(29, 14, 66, 0.16);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .lib-card:hover { transform: translateY(-3px); }
+    .lib-card.locked-animal {
+      background: #e6e2f2;
+      opacity: 0.75;
+    }
+
+    .lib-name {
+      margin-top: 6px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: #24134d;
+    }
+
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px;
+    }
+
+    .reward-tile {
+      border-radius: 26px;
+      border: 4px solid #fff;
+      padding: 14px 10px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff9db 0%, #ffe38f 100%);
+      box-shadow: 0 6px 0 rgba(29, 14, 66, 0.18);
+      cursor: pointer;
+    }
+
+    .reward-tile.unearned {
+      background: #ece8f7;
+      opacity: 0.65;
+    }
+
+    .reward-icon-big {
+      font-size: 2.3rem;
+      line-height: 1.1;
+    }
+
+    .reward-title {
+      margin-top: 6px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: #24134d;
+    }
+
+    .reward-count {
+      margin-top: 4px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: #7209b7;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 9, 48, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff5d6 100%);
+      border: 6px solid #fff;
+      border-radius: 36px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: var(--card-shadow);
+    }
+
+    .win-animals {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .settings-row {
+      margin: 12px 0;
+      text-align: left;
+      font-weight: 900;
+      color: #24134d;
+    }
+
+    .settings-row input[type="range"] {
+      width: 100%;
+      accent-color: #ff2e93;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="world-jungle">
+  <div class="fx-layer" id="magicLayer"></div>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-mini" onclick="goHome()">
+        <canvas id="brandIconCanvas" width="48" height="48" style="border-radius:14px;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,0.18)"></canvas>
+        <div class="brand-mini-title">ANIMAL MEMORY WORLD</div>
+      </div>
+
+      <div class="top-controls">
+        <button class="toy-btn btn-yellow pill-btn" onclick="goHome()">🏠 <span data-i18n="home">Αρχική</span></button>
+        <button class="toy-btn btn-cyan pill-btn" onclick="openScreen('worlds')">🗺️ <span data-i18n="worlds">Κόσμοι</span></button>
+        <button class="toy-btn btn-green pill-btn" onclick="openScreen('library')">🐾 <span data-i18n="library">Ζωάκια</span></button>
+        <button class="toy-btn btn-purple pill-btn" onclick="openScreen('rewards')">🏆 <span data-i18n="rewards">Βραβεία</span></button>
+        <button class="toy-btn btn-pink pill-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+        <button class="toy-btn btn-orange pill-btn" onclick="openModal('settingsModal')">⚙️</button>
+        <button class="toy-btn btn-cyan pill-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <section id="screen-home" class="hero">
+      <div class="hero-badge" data-i18n="heroBadge">✨ Παιχνίδι Μνήμης για Παιδιά 4–6 Ετών ✨</div>
+      <h1 class="hero-title">ANIMAL MEMORY WORLD</h1>
+      <p class="hero-sub" id="heroSubtitle">Διάλεξε μαγικό κόσμο, βρες τα ζευγάρια με τα ζωάκια που χαιρετάνε και κέρδισε αστέρια, κύπελλα και πυροτεχνήματα!</p>
+
+      <div class="parade-strip" id="homeParade"></div>
+
+      <div class="hero-actions">
+        <button class="toy-btn btn-green play-big-btn" onclick="quickPlay()">▶ <span data-i18n="playNow">ΠΑΙΞΕ ΤΩΡΑ!</span></button>
+        <button class="toy-btn btn-cyan" onclick="openScreen('worlds')">🗺️ <span data-i18n="chooseWorld">Διάλεξε Κόσμο</span></button>
+        <button class="toy-btn btn-purple" onclick="openScreen('rewards')">🏆 <span data-i18n="myRewards">Τα Βραβεία Μου</span></button>
+        <button class="toy-btn btn-yellow" onclick="openModal('installModal')">📱 <span data-i18n="appIcon">Εικονίδιο Κινητού</span></button>
+      </div>
+    </section>
+
+    <!-- WORLDS SCREEN -->
+    <section id="screen-worlds" class="panel hidden">
+      <h2 class="section-title">🗺️ <span data-i18n="worldsTitle">Μαγικοί Κόσμοι & Πίστες</span></h2>
+      <div class="worlds-grid" id="worldsGrid"></div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="screen-game" class="panel hidden">
+      <div class="game-hud">
+        <div class="hud-stats">
+          <div class="stat-pill" id="hudWorld">🌴 Μαγική Ζούγκλα</div>
+          <div class="stat-pill" id="hudStage">⭐ Πίστα 1</div>
+          <div class="stat-pill" id="hudPairs">🧩 0 / 3</div>
+          <div class="stat-pill" id="hudStars">⭐ 0</div>
+          <div class="stat-pill hidden" id="hudTimer">⏱️ 00:00</div>
+        </div>
+        <div class="top-controls">
+          <button class="toy-btn btn-yellow pill-btn" onclick="useHint()">💡 <span data-i18n="hint">Βοήθεια</span></button>
+          <button class="toy-btn btn-cyan pill-btn" onclick="startLevel(currentWorldId, currentStageIndex)">🔄 <span data-i18n="restart">Ξανά</span></button>
+          <button class="toy-btn btn-pink pill-btn" onclick="openScreen('worlds')">🗺️ <span data-i18n="worlds">Κόσμοι</span></button>
+        </div>
+      </div>
+      <div class="board cols-3" id="gameBoard"></div>
+    </section>
+
+    <!-- ANIMAL LIBRARY SCREEN -->
+    <section id="screen-library" class="panel hidden">
+      <h2 class="section-title">🐾 <span id="libraryTitle">Βιβλιοθήκη Ζωάκων</span></h2>
+      <div class="library-grid" id="libraryGrid"></div>
+    </section>
+
+    <!-- REWARDS LIBRARY SCREEN -->
+    <section id="screen-rewards" class="panel hidden">
+      <h2 class="section-title">🏆 <span data-i18n="rewardsTitle">Βιβλιοθήκη Επιβραβεύσεων & Θησαυρών</span></h2>
+      <div class="rewards-grid" id="rewardsGrid"></div>
+    </section>
+  </div>
+
+  <!-- STAGE COMPLETE & FIREWORKS MODAL -->
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal-box">
+      <div style="font-size:2.4rem">🎆🎉🏆🎉🎆</div>
+      <h2 style="margin:6px 0;font-size:1.8rem;color:#24134d" id="winTitle">Μπράβο! Τέλειωσες την πίστα!</h2>
+      <p style="margin:0 0 8px;font-weight:800;color:#4b2b94" id="winRewardText">Κέρδισες νέο βραβείο!</p>
+      <div class="win-animals" id="winAnimals"></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+        <button class="toy-btn btn-green pill-btn" id="nextStageBtn" onclick="nextStageOrWorld()">➡ <span data-i18n="nextStage">Επόμενη Πίστα</span></button>
+        <button class="toy-btn btn-purple pill-btn" onclick="closeModal('winModal');openScreen('rewards')">🏆 <span data-i18n="rewards">Βραβεία</span></button>
+        <button class="toy-btn btn-cyan pill-btn" onclick="closeModal('winModal');startLevel(currentWorldId, currentStageIndex)">🔄 <span data-i18n="restart">Ξανά</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <h2 style="margin-top:0;color:#24134d">⚙️ <span data-i18n="settingsTitle">Ρυθμίσεις</span></h2>
+      <div class="settings-row">
+        <label>🎵 <span data-i18n="musicVol">Ένταση Μουσικής</span>: <span id="musicVal">60%</span></label>
+        <input type="range" min="0" max="100" id="musicRange" oninput="updateVolumes()" />
+      </div>
+      <div class="settings-row">
+        <label>🔊 <span data-i18n="sfxVol">Ένταση Ήχων & Ζώων</span>: <span id="sfxVal">80%</span></label>
+        <input type="range" min="0" max="100" id="sfxRange" oninput="updateVolumes()" />
+      </div>
+      <div class="settings-row">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="timerToggle" onchange="updateTimerSetting()" />
+          <span>⏱️ <span data-i18n="showTimer">Εμφάνιση Χρονόμετρου</span></span>
+        </label>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px">
+        <button class="toy-btn btn-green pill-btn" onclick="closeModal('settingsModal')">✔ OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP ICON & MOBILE INSTALL MODAL -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-box">
+      <h2 style="margin-top:0;color:#24134d">📱 <span data-i18n="installTitle">Εικονίδιο Εφαρμογής Κινητού</span></h2>
+      <p style="font-weight:800;color:#4b2b94" id="installDesc">Εικονίδιο με ζωάκια από όλους τους κόσμους (Ζούγκλα, Σαβάνα, Βυθός) έτοιμο για λήψη ως PNG ή προσθήκη στην αρχική οθόνη!</p>
+      <canvas id="bigIconCanvas" width="180" height="180" style="border-radius:38px;border:5px solid #fff;box-shadow:var(--card-shadow);margin:10px auto;display:block"></canvas>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px">
+        <button class="toy-btn btn-green pill-btn" onclick="downloadAppIcon()">⬇ <span data-i18n="downloadIcon">Λήψη Εικονιδίου PNG</span></button>
+        <button class="toy-btn btn-pink pill-btn" onclick="closeModal('installModal')">✖ <span data-i18n="close">Κλείσιμο</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      el: {
+        home: "Αρχική",
+        worlds: "Κόσμοι",
+        library: "Ζωάκια",
+        rewards: "Βραβεία",
+        heroBadge: "✨ Παιχνίδι Μνήμης για Παιδιά 4–6 Ετών ✨",
+        heroSub: "Διάλεξε μαγικό κόσμο, βρες τα ζευγάρια με τα ζωάκια που χαιρετάνε και κέρδισε αστέρια, κύπελλα και πυροτεχνήματα!",
+        playNow: "ΠΑΙΞΕ ΤΩΡΑ!",
+        chooseWorld: "Διάλεξε Κόσμο",
+        myRewards: "Τα Βραβεία Μου",
+        appIcon: "Εικονίδιο Κινητού",
+        worldsTitle: "Μαγικοί Κόσμοι & Πίστες",
+        hint: "Βοήθεια",
+        restart: "Ξανά",
+        rewardsTitle: "Βιβλιοθήκη Επιβραβεύσεων & Θησαυρών",
+        nextStage: "Επόμενη Πίστα",
+        settingsTitle: "Ρυθμίσεις",
+        musicVol: "Ένταση Μουσικής",
+        sfxVol: "Ένταση Ήχων & Ζώων",
+        showTimer: "Εμφάνιση Χρονόμετρου",
+        installTitle: "Εικονίδιο Εφαρμογής Κινητού",
+        installDesc: "Εικονίδιο με ζωάκια από όλους τους κόσμους (Ζούγκλα, Σαβάνα, Βυθός) έτοιμο για λήψη ως PNG!",
+        downloadIcon: "Λήψη Εικονιδίου PNG",
+        close: "Κλείσιμο",
+        winTitle: "Μπράβο! Τέλειωσες την πίστα!",
+        locked: "Ξεκλειδώνει με τον προηγούμενο κόσμο",
+        playStage: "Παίξε",
+        pairsLabel: "Ζευγάρια",
+        stageLabel: "Πίστα",
+        earnedLabel: "Κερδήθηκαν"
+      },
+      en: {
+        home: "Home",
+        worlds: "Worlds",
+        library: "Animals",
+        rewards: "Rewards",
+        heroBadge: "✨ Memory Game for Kids Ages 4–6 ✨",
+        heroSub: "Pick a magic world, match waving animal pairs, and win stars, cups, treasures, and fireworks!",
+        playNow: "PLAY NOW!",
+        chooseWorld: "Choose World",
+        myRewards: "My Rewards",
+        appIcon: "Mobile App Icon",
+        worldsTitle: "Magic Worlds & Stages",
+        hint: "Hint",
+        restart: "Restart",
+        rewardsTitle: "Rewards & Treasures Library",
+        nextStage: "Next Stage",
+        settingsTitle: "Settings",
+        musicVol: "Music Volume",
+        sfxVol: "Sound & Animal Volume",
+        showTimer: "Show Timer",
+        installTitle: "Mobile App Icon",
+        installDesc: "App icon featuring animals from all worlds (Jungle, Savanna, Ocean) ready to download as PNG!",
+        downloadIcon: "Download PNG Icon",
+        close: "Close",
+        winTitle: "Awesome! Stage Complete!",
+        locked: "Unlock by finishing the previous world",
+        playStage: "Play",
+        pairsLabel: "Pairs",
+        stageLabel: "Stage",
+        earnedLabel: "Earned"
+      }
+    };
+
+    const WORLDS = [
+      {
+        id: "jungle",
+        icon: "🌴",
+        el: { name: "Μαγική Ζούγκλα", desc: "Φωτεινά μανιτάρια, χρυσόσκονη και χαρούμενα ζωάκια της ζούγκλας!" },
+        en: { name: "Magic Jungle", desc: "Glowing mushrooms, golden sparkles, and cheerful jungle friends!" },
+        stages: [
+          { pairs: 3, cols: 3, rewardKey: "star" },
+          { pairs: 4, cols: 4, rewardKey: "gift" },
+          { pairs: 6, cols: 4, rewardKey: "medal" }
+        ]
+      },
+      {
+        id: "savanna",
+        icon: "🦒",
+        el: { name: "Χρυσή Σαβάνα", desc: "Χρυσαφένιος ήλιος, μαγική ακακία και ήρωες της σαβάνας!" },
+        en: { name: "Golden Savanna", desc: "Golden sunset, magic acacia tree, and sunny savanna pals!" },
+        stages: [
+          { pairs: 6, cols: 4, rewardKey: "gem" },
+          { pairs: 8, cols: 4, rewardKey: "cup" },
+          { pairs: 10, cols: 5, rewardKey: "treasure" }
+        ]
+      },
+      {
+        id: "ocean",
+        icon: "🐠",
+        el: { name: "Μαγικός Βυθός", desc: "Φωτεινά κοράλλια, μαγικές φυσαλίδες και θαλάσσιοι φίλοι!" },
+        en: { name: "Magic Ocean", desc: "Glowing corals, magic bubbles, and sparkling sea friends!" },
+        stages: [
+          { pairs: 10, cols: 5, rewardKey: "gem" },
+          { pairs: 12, cols: 4, rewardKey: "cup" },
+          { pairs: 15, cols: 5, rewardKey: "treasure" }
+        ]
+      }
+    ];
+
+    const ANIMALS = [
+      { id: "monkey", world: "jungle", el: "Μαϊμουδάκι", en: "Monkey", body: "#b5651d", belly: "#f5cba7", ear: "#873600", pitch: 540 },
+      { id: "parrot", world: "jungle", el: "Παπαγάλος", en: "Parrot", body: "#1cd67a", belly: "#ffe033", ear: "#ff3b7f", pitch: 760 },
+      { id: "toucan", world: "jungle", el: "Τουκάν", en: "Toucan", body: "#2b2d42", belly: "#fff", ear: "#ff9f1c", pitch: 590 },
+      { id: "frog", world: "jungle", el: "Βατραχάκι", en: "Frog", body: "#38e54d", belly: "#d8ffbd", ear: "#22b838", pitch: 310 },
+      { id: "sloth", world: "jungle", el: "Βραδύποδας", en: "Sloth", body: "#c49a6c", belly: "#f2dfc4", ear: "#8d6e63", pitch: 260 },
+      { id: "tiger", world: "jungle", el: "Τίγρης", en: "Tiger", body: "#ff7b00", belly: "#fff0db", ear: "#d9480f", pitch: 210 },
+
+      { id: "lion", world: "savanna", el: "Λιονταράκι", en: "Lion", body: "#f7b538", belly: "#fff3c4", ear: "#c85a17", pitch: 185 },
+      { id: "giraffe", world: "savanna", el: "Καμηλοπάρδαλη", en: "Giraffe", body: "#ffd166", belly: "#fff8e7", ear: "#b5651d", pitch: 350 },
+      { id: "elephant", world: "savanna", el: "Ελεφαντάκι", en: "Elephant", body: "#8ecae6", belly: "#e0f7ff", ear: "#5fa8d3", pitch: 220 },
+      { id: "zebra", world: "savanna", el: "Ζέβρα", en: "Zebra", body: "#ffffff", belly: "#f8f9fa", ear: "#212529", pitch: 420 },
+      { id: "cheetah", world: "savanna", el: "Τσιτάχ", en: "Cheetah", body: "#ffca3a", belly: "#fff5cc", ear: "#343a40", pitch: 490 },
+      { id: "meerkat", world: "savanna", el: "Σουρικάτα", en: "Meerkat", body: "#ddb892", belly: "#ede0d4", ear: "#7f5539", pitch: 630 },
+
+      { id: "dolphin", world: "ocean", el: "Δελφίνι", en: "Dolphin", body: "#38bdf8", belly: "#e0f2fe", ear: "#0284c7", pitch: 720 },
+      { id: "octopus", world: "ocean", el: "Χταποδάκι", en: "Octopus", body: "#f472b6", belly: "#fbcfe8", ear: "#db2777", pitch: 440 },
+      { id: "clownfish", world: "ocean", el: "Ψαράκι Κλόουν", en: "Clownfish", body: "#ff6b35", belly: "#ffffff", ear: "#d62828", pitch: 660 },
+      { id: "turtle", world: "ocean", el: "Χελώνα", en: "Sea Turtle", body: "#2ec4b6", belly: "#cbf3f0", ear: "#15998e", pitch: 295 },
+      { id: "whale", world: "ocean", el: "Φαλαινίτσα", en: "Whale", body: "#5e60ce", belly: "#e0e7ff", ear: "#4361ee", pitch: 165 },
+      { id: "seahorse", world: "ocean", el: "Ιππόκαμπος", en: "Seahorse", body: "#ffd166", belly: "#fff3b0", ear: "#f77f00", pitch: 690 },
+      { id: "crab", world: "ocean", el: "Καβουράκι", en: "Crab", body: "#ff4d6d", belly: "#ffb3c1", ear: "#c9184a", pitch: 520 },
+      { id: "starfish", world: "ocean", el: "Αστερίας", en: "Starfish", body: "#ff9f1c", belly: "#ffbf69", ear: "#e76f51", pitch: 610 }
+    ];
+
+    const REWARD_TYPES = [
+      { key: "star", icon: "⭐", el: "Χρυσό Αστέρι", en: "Golden Star" },
+      { key: "cup", icon: "🏆", el: "Κύπελλο Πρωταθλητή", en: "Champion Cup" },
+      { key: "medal", icon: "🥇", el: "Μετάλλιο Μνήμης", en: "Memory Medal" },
+      { key: "treasure", icon: "🧰", el: "Μαγικός Θησαυρός", en: "Magic Treasure" },
+      { key: "gem", icon: "💎", el: "Φωτεινό Διαμάντι", en: "Sparkling Gem" },
+      { key: "gift", icon: "🎁", el: "Χαρούμενο Δωράκι", en: "Happy Gift" }
+    ];
+
+    const state = {
+      lang: "el",
+      muted: false,
+      musicVol: 0.6,
+      sfxVol: 0.8,
+      showTimer: false,
+      unlockedWorlds: ["jungle"],
+      completedStages: {},
+      discoveredAnimals: ["monkey", "lion", "dolphin"],
+      rewards: { star: 1, cup: 0, medal: 0, treasure: 0, gem: 0, gift: 0 }
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("amw_save_v1") || "null");
+        if (saved) Object.assign(state, saved);
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("amw_save_v1", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Web Audio Engine
+    let audioCtx = null;
+    let musicInterval = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      startBackgroundMusic();
+    }
+
+    function playTone(freq, duration = 0.18, type = "sine", volScale = 1, delay = 0) {
+      if (state.muted || !audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      const v = Math.max(0.001, state.sfxVol * volScale * 0.22);
+      gain.gain.setValueAtTime(v, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playCardFlip() {
+      ensureAudio();
+      playTone(460, 0.09, "triangle", 0.7);
+      playTone(620, 0.09, "triangle", 0.7, 0.06);
+    }
+
+    function playMatchSound(animal) {
+      ensureAudio();
+      const p = animal?.pitch || 520;
+      playTone(p, 0.14, "sine", 0.9, 0);
+      playTone(p * 1.25, 0.18, "triangle", 0.9, 0.1);
+      playTone(784, 0.22, "sine", 0.8, 0.2);
+    }
+
+    function playGentleRetry() {
+      ensureAudio();
+      playTone(330, 0.14, "sine", 0.6, 0);
+      playTone(294, 0.16, "sine", 0.55, 0.11);
+    }
+
+    function playCelebrationFanfare() {
+      ensureAudio();
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((n, idx) => playTone(n, 0.25, "triangle", 1, idx * 0.11));
+    }
+
+    function startBackgroundMusic() {
+      if (musicInterval || !audioCtx) return;
+      const scales = {
+        jungle: [392.0, 440.0, 523.25, 659.25, 523.25],
+        savanna: [329.63, 392.0, 493.88, 587.33, 493.88],
+        ocean: [261.63, 329.63, 392.0, 523.25, 392.0]
+      };
+      let step = 0;
+      musicInterval = setInterval(() => {
+        if (state.muted || state.musicVol <= 0.01 || !audioCtx) return;
+        const w = document.body.className.includes("savanna") ? "savanna"
+                : document.body.className.includes("ocean") ? "ocean" : "jungle";
+        const notes = scales[w];
+        const freq = notes[step % notes.length];
+        step++;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        const v = Math.max(0.0008, state.musicVol * 0.045);
+        gain.gain.setValueAtTime(v, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }, 540);
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      document.getElementById("muteBtn").textContent = state.muted ? "🔇" : "🔊";
+      saveState();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "el" ? "en" : "el";
+      document.getElementById("langBtn").textContent = state.lang === "el" ? "EN" : "ΕΛ";
+      applyI18n();
+      renderAll();
+      saveState();
+    }
+
+    function applyI18n() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("heroSubtitle").textContent = dict.heroSub;
+      document.getElementById("installDesc").textContent = dict.installDesc;
+      document.getElementById("winTitle").textContent = dict.winTitle;
+      document.getElementById("libraryTitle").textContent =
+        state.lang === "el"
+          ? `Βιβλιοθήκη Ζωάκων (${state.discoveredAnimals.length}/${ANIMALS.length})`
+          : `Animal Library (${state.discoveredAnimals.length}/${ANIMALS.length})`;
+    }
+
+    function renderAnimalSVG(animal, waveClass = "") {
+      return `
+        <svg class="animal-svg ${waveClass}" viewBox="0 0 120 120">
+          <circle cx="26" cy="30" r="16" fill="${animal.ear}" stroke="#fff" stroke-width="4"/>
+          <circle cx="94" cy="30" r="16" fill="${animal.ear}" stroke="#fff" stroke-width="4"/>
+          <ellipse cx="60" cy="64" rx="34" ry="38" fill="${animal.body}" stroke="#fff" stroke-width="4"/>
+          <ellipse cx="60" cy="74" rx="21" ry="22" fill="${animal.belly}"/>
+          <circle cx="46" cy="54" r="8" fill="#fff"/>
+          <circle cx="74" cy="54" r="8" fill="#fff"/>
+          <circle cx="47" cy="55" r="4.5" fill="#1d0e42"/>
+          <circle cx="73" cy="55" r="4.5" fill="#1d0e42"/>
+          <circle cx="45" cy="53" r="1.8" fill="#fff"/>
+          <circle cx="71" cy="53" r="1.8" fill="#fff"/>
+          <circle cx="35" cy="65" r="6" fill="#ff7597" opacity="0.7"/>
+          <circle cx="85" cy="65" r="6" fill="#ff7597" opacity="0.7"/>
+          <path d="M48 70 Q60 82 72 70" fill="none" stroke="#1d0e42" stroke-width="4" stroke-linecap="round"/>
+          <path d="M90 74 Q108 58 104 42" fill="none" stroke="${animal.ear}" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function drawAppIcon(canvas) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#ff5ea8");
+      grad.addColorStop(0.5, "#ffd426");
+      grad.addColorStop(1, "#18d2ff");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.arc(w * 0.25, h * 0.22, w * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      const badges = [
+        { x: w * 0.28, y: h * 0.34, r: w * 0.19, emoji: "🐵", bg: "#27d67a" },
+        { x: w * 0.72, y: h * 0.34, r: w * 0.19, emoji: "🦁", bg: "#ff9f1c" },
+        { x: w * 0.50, y: h * 0.68, r: w * 0.22, emoji: "🐬", bg: "#0096c7" }
+      ];
+
+      badges.forEach(b => {
+        ctx.fillStyle = b.bg;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = Math.max(3, w * 0.03);
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.font = `${Math.round(b.r * 1.15)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(b.emoji, b.x, b.y + 2);
+      });
+    }
+
+    function downloadAppIcon() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      drawAppIcon(c);
+      const link = document.createElement("a");
+      link.download = "animal-memory-world-icon.png";
+      link.href = c.toDataURL("image/png");
+      link.click();
+      playCelebrationFanfare();
+    }
+
+    function renderHomeParade() {
+      const strip = document.getElementById("homeParade");
+      const sample = [
+        ANIMALS[0], ANIMALS[1], ANIMALS[6], ANIMALS[8], ANIMALS[12], ANIMALS[13]
+      ];
+      const colors = ["#ffe3e3", "#e3faf0", "#fff4db", "#e3f6ff", "#f3e8ff", "#ffe8f5"];
+      strip.innerHTML = sample.map((a, idx) => `
+        <div class="parade-animal" style="background:${colors[idx % colors.length]}" onclick="greetSampleAnimal('${a.id}', this)">
+          ${renderAnimalSVG(a, "greet-bounce")}
+          <span style="font-size:0.78rem;font-weight:900">${a[state.lang]}</span>
+        </div>
+      `).join("");
+    }
+
+    function greetSampleAnimal(id, el) {
+      ensureAudio();
+      const a = ANIMALS.find(x => x.id === id);
+      if (!a) return;
+      playMatchSound(a);
+      el.classList.remove("greet-wave");
+      void el.offsetWidth;
+      el.classList.add("greet-wave");
+      if (!state.discoveredAnimals.includes(id)) {
+        state.discoveredAnimals.push(id);
+        saveState();
+      }
+    }
+
+    const selectedStageByWorld = { jungle: 0, savanna: 0, ocean: 0 };
+
+    function renderWorlds() {
+      const grid = document.getElementById("worldsGrid");
+      const dict = I18N[state.lang];
+      grid.innerHTML = WORLDS.map(w => {
+        const unlocked = state.unlockedWorlds.includes(w.id);
+        const stIdx = selectedStageByWorld[w.id] || 0;
+        const st = w.stages[stIdx];
+        const bgClass = w.id === "jungle" ? "world-jungle-bg"
+                      : w.id === "savanna" ? "world-savanna-bg" : "world-ocean-bg";
+        return `
+          <div class="world-card ${bgClass} ${unlocked ? "" : "locked"}">
+            <div class="world-header">
+              <span style="font-size:2.3rem">${w.icon}</span>
+              <span style="font-weight:900;background:rgba(0,0,0,0.22);padding:5px 12px;border-radius:16px">
+                ${unlocked ? `🧩 ${st.pairs} ${dict.pairsLabel}` : "🔒"}
+              </span>
+            </div>
+            <h3 class="world-name">${w[state.lang].name}</h3>
+            <p class="world-desc">${w[state.lang].desc}</p>
+            <div class="stage-row">
+              ${w.stages.map((s, idx) => `
+                <button class="stage-chip ${idx === stIdx ? "active" : ""}" onclick="selectStage('${w.id}', ${idx})">
+                  ${dict.stageLabel} ${idx + 1} (${s.pairs * 2})
+                </button>
+              `).join("")}
+            </div>
+            ${unlocked
+              ? `<button class="toy-btn btn-green pill-btn" style="width:100%" onclick="startLevel('${w.id}', ${stIdx})">▶ ${dict.playStage}</button>`
+              : `<div style="font-weight:900;padding:8px;background:rgba(0,0,0,0.25);border-radius:16px;text-align:center">🔒 ${dict.locked}</div>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectStage(worldId, stageIdx) {
+      selectedStageByWorld[worldId] = stageIdx;
+      renderWorlds();
+    }
+
+    // Gameplay State
+    let currentWorldId = "jungle";
+    let currentStageIndex = 0;
+    let deck = [];
+    let flippedIndices = [];
+    let matchedCount = 0;
+    let lockBoard = false;
+    let levelStars = 0;
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    function quickPlay() {
+      ensureAudio();
+      const wId = state.unlockedWorlds[state.unlockedWorlds.length - 1] || "jungle";
+      startLevel(wId, 0);
+    }
+
+    function startLevel(worldId, stageIdx) {
+      ensureAudio();
+      currentWorldId = worldId;
+      currentStageIndex = stageIdx;
+      const world = WORLDS.find(w => w.id === worldId);
+      const stage = world.stages[stageIdx];
+
+      document.body.className = `world-${worldId}`;
+      openScreen("game");
+
+      let pool = ANIMALS.filter(a => a.world === worldId);
+      if (pool.length < stage.pairs) {
+        const extra = ANIMALS.filter(a => !pool.includes(a));
+        pool = pool.concat(extra);
+      }
+      const chosen = shuffleArray(pool).slice(0, stage.pairs);
+      deck = shuffleArray([...chosen, ...chosen].map((animal, idx) => ({
+        uid: idx,
+        animal,
+        matched: false
+      })));
+
+      flippedIndices = [];
+      matchedCount = 0;
+      lockBoard = false;
+      levelStars = 0;
+      spawnMagicParticles(worldId);
+
+      clearInterval(timerInterval);
+      timerSeconds = 0;
+      updateHud(world, stage);
+
+      const timerEl = document.getElementById("hudTimer");
+      timerEl.classList.toggle("hidden", !state.showTimer);
+      if (state.showTimer) {
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+          const s = String(timerSeconds % 60).padStart(2, "0");
+          timerEl.textContent = `⏱️ ${m}:${s}`;
+        }, 1000);
+      }
+
+      const board = document.getElementById("gameBoard");
+      board.className = `board cols-${stage.cols}`;
+      board.innerHTML = deck.map((item, idx) => `
+        <div class="card-slot" data-idx="${idx}" onclick="onCardClick(${idx})">
+          <div class="card-inner">
+            <div class="card-face card-back">✨</div>
+            <div class="card-face card-front">
+              ${renderAnimalSVG(item.animal, "")}
+              <div class="card-label">${item.animal[state.lang]}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      playCardFlip();
+    }
+
+    function updateHud(world, stage) {
+      const dict = I18N[state.lang];
+      document.getElementById("hudWorld").textContent = `${world.icon} ${world[state.lang].name}`;
+      document.getElementById("hudStage").textContent = `⭐ ${dict.stageLabel} ${currentStageIndex + 1}`;
+      document.getElementById("hudPairs").textContent = `🧩 ${matchedCount} / ${stage.pairs}`;
+      document.getElementById("hudStars").textContent = `⭐ ${levelStars}`;
+    }
+
+    function onCardClick(idx) {
+      if (lockBoard) return;
+      const slot = document.querySelector(`.card-slot[data-idx="${idx}"]`);
+      if (!slot || slot.classList.contains("flipped") || slot.classList.contains("matched")) return;
+
+      ensureAudio();
+      playCardFlip();
+      slot.classList.add("flipped");
+      flippedIndices.push(idx);
+
+      if (flippedIndices.length === 2) {
+        lockBoard = true;
+        const [i1, i2] = flippedIndices;
+        const c1 = deck[i1];
+        const c2 = deck[i2];
+        const s1 = document.querySelector(`.card-slot[data-idx="${i1}"]`);
+        const s2 = document.querySelector(`.card-slot[data-idx="${i2}"]`);
+
+        if (c1.animal.id === c2.animal.id) {
+          c1.matched = true;
+          c2.matched = true;
+          matchedCount++;
+          levelStars++;
+          if (!state.discoveredAnimals.includes(c1.animal.id)) {
+            state.discoveredAnimals.push(c1.animal.id);
+          }
+          saveState();
+
+          s1.classList.add("matched");
+          s2.classList.add("matched");
+          const svg1 = s1.querySelector(".animal-svg");
+          const svg2 = s2.querySelector(".animal-svg");
+          if (svg1) svg1.classList.add("greet-bounce");
+          if (svg2) svg2.classList.add("greet-bounce");
+
+          playMatchSound(c1.animal);
+          const world = WORLDS.find(w => w.id === currentWorldId);
+          updateHud(world, world.stages[currentStageIndex]);
+
+          flippedIndices = [];
+          lockBoard = false;
+
+          if (matchedCount === world.stages[currentStageIndex].pairs) {
+            onStageComplete(world, world.stages[currentStageIndex]);
+          }
+        } else {
+          setTimeout(() => {
+            playGentleRetry();
+            s1.classList.remove("flipped");
+            s2.classList.remove("flipped");
+            flippedIndices = [];
+            lockBoard = false;
+          }, 780);
+        }
+      }
+    }
+
+    function useHint() {
+      if (lockBoard) return;
+      const unm = deck
+        .map((item, idx) => ({ item, idx }))
+        .filter(x => !x.item.matched);
+      if (unm.length < 2) return;
+
+      lockBoard = true;
+      const targetId = unm[0].item.animal.id;
+      const pairSlots = unm
+        .filter(x => x.item.animal.id === targetId)
+        .slice(0, 2)
+        .map(x => document.querySelector(`.card-slot[data-idx="${x.idx}"]`));
+
+      pairSlots.forEach(s => s && s.classList.add("peek"));
+      playTone(680, 0.16, "triangle", 0.8);
+
+      setTimeout(() => {
+        pairSlots.forEach(s => s && s.classList.remove("peek"));
+        lockBoard = false;
+      }, 950);
+    }
+
+    function onStageComplete(world, stage) {
+      clearInterval(timerInterval);
+      const rKey = stage.rewardKey || "star";
+      state.rewards[rKey] = (state.rewards[rKey] || 0) + 1;
+      state.rewards.star = (state.rewards.star || 0) + levelStars;
+
+      const stageKey = `${currentWorldId}-${currentStageIndex}`;
+      state.completedStages[stageKey] = true;
+
+      const wIdx = WORLDS.findIndex(w => w.id === currentWorldId);
+      if (currentStageIndex === world.stages.length - 1 && wIdx + 1 < WORLDS.length) {
+        const nextW = WORLDS[wIdx + 1].id;
+        if (!state.unlockedWorlds.includes(nextW)) {
+          state.unlockedWorlds.push(nextW);
+        }
+      }
+      saveState();
+
+      playCelebrationFanfare();
+      launchFireworksShow(3600);
+
+      const rMeta = REWARD_TYPES.find(r => r.key === rKey) || REWARD_TYPES[0];
+      document.getElementById("winRewardText").textContent =
+        state.lang === "el"
+          ? `Κέρδισες ${rMeta.icon} ${rMeta.el} και +${levelStars} ⭐!`
+          : `You earned ${rMeta.icon} ${rMeta.en} and +${levelStars} ⭐!`;
+
+      const uniqueAnimals = [];
+      deck.forEach(d => {
+        if (!uniqueAnimals.some(u => u.id === d.animal.id)) uniqueAnimals.push(d.animal);
+      });
+      document.getElementById("winAnimals").innerHTML = uniqueAnimals.slice(0, 8).map(a => `
+        <div style="width:68px;text-align:center">
+          ${renderAnimalSVG(a, "greet-bounce")}
+        </div>
+      `).join("");
+
+      openModal("winModal");
+    }
+
+    function nextStageOrWorld() {
+      closeModal("winModal");
+      const wIdx = WORLDS.findIndex(w => w.id === currentWorldId);
+      const world = WORLDS[wIdx];
+      if (currentStageIndex + 1 < world.stages.length) {
+        startLevel(world.id, currentStageIndex + 1);
+      } else if (wIdx + 1 < WORLDS.length && state.unlockedWorlds.includes(WORLDS[wIdx + 1].id)) {
+        startLevel(WORLDS[wIdx + 1].id, 0);
+      } else {
+        openScreen("worlds");
+      }
+    }
+
+    // Fireworks Canvas
+    const fwCanvas = document.getElementById("fireworksCanvas");
+    const fwCtx = fwCanvas.getContext("2d");
+    let particles = [];
+    let fwAnimId = null;
+
+    function resizeFireworks() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFireworks);
+    resizeFireworks();
+
+    function spawnBurst(x, y) {
+      const palette = ["#ff2e93", "#ffd426", "#18d2ff", "#27d67a", "#b56cff", "#ff8c24"];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
+        const speed = 2.2 + Math.random() * 5.2;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: palette[i % palette.length],
+          alpha: 1,
+          size: 4 + Math.random() * 4
+        });
+      }
+    }
+
+    function launchFireworksShow(durationMs = 3500) {
+      const start = Date.now();
+      const burstTimer = setInterval(() => {
+        spawnBurst(
+          fwCanvas.width * (0.2 + Math.random() * 0.6),
+          fwCanvas.height * (0.18 + Math.random() * 0.35)
+        );
+        if (Date.now() - start > durationMs) clearInterval(burstTimer);
+      }, 360);
+
+      if (!fwAnimId) {
+        const loop = () => {
+          fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.08;
+            p.alpha -= 0.016;
+            if (p.alpha > 0) {
+              fwCtx.globalAlpha = Math.max(0, p.alpha);
+              fwCtx.fillStyle = p.color;
+              fwCtx.beginPath();
+              fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+              fwCtx.fill();
+            }
+          });
+          fwCtx.globalAlpha = 1;
+          particles = particles.filter(p => p.alpha > 0);
+          if (particles.length > 0 || Date.now() - start <= durationMs) {
+            fwAnimId = requestAnimationFrame(loop);
+          } else {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            fwAnimId = null;
+          }
+        };
+        fwAnimId = requestAnimationFrame(loop);
+      }
+    }
+
+    function spawnMagicParticles(worldId) {
+      const layer = document.getElementById("magicLayer");
+      layer.innerHTML = "";
+      const colors = worldId === "jungle" ? ["#a8ff78", "#ffd426", "#5effb1"]
+                   : worldId === "savanna" ? ["#fff176", "#ff9e44", "#ffffff"]
+                   : ["#9ef7ff", "#64dfdf", "#ffffff"];
+      for (let i = 0; i < 16; i++) {
+        const orb = document.createElement("div");
+        orb.className = "magic-orb";
+        const size = 10 + Math.random() * 14;
+        orb.style.width = `${size}px`;
+        orb.style.height = `${size}px`;
+        orb.style.left = `${Math.random() * 100}%`;
+        orb.style.background = colors[i % colors.length];
+        orb.style.animationDuration = `${6 + Math.random() * 7}s`;
+        orb.style.animationDelay = `${Math.random() * 4}s`;
+        layer.appendChild(orb);
+      }
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById("libraryGrid");
+      grid.innerHTML = ANIMALS.map(a => {
+        const unlocked = state.discoveredAnimals.includes(a.id);
+        return `
+          <div class="lib-card ${unlocked ? "" : "locked-animal"}" onclick="greetSampleAnimal('${a.id}', this);renderLibrary()">
+            ${renderAnimalSVG(a, unlocked ? "greet-bounce" : "")}
+            <div class="lib-name">${unlocked ? a[state.lang] : "❓"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRewards() {
+      const grid = document.getElementById("rewardsGrid");
+      const dict = I18N[state.lang];
+      grid.innerHTML = REWARD_TYPES.map(r => {
+        const count = state.rewards[r.key] || 0;
+        return `
+          <div class="reward-tile ${count > 0 ? "" : "unearned"}" onclick="playCelebrationFanfare();launchFireworksShow(1400)">
+            <div class="reward-icon-big">${r.icon}</div>
+            <div class="reward-title">${r[state.lang]}</div>
+            <div class="reward-count">${dict.earnedLabel}: ${count}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openScreen(name) {
+      ["home", "worlds", "game", "library", "rewards"].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle("hidden", s !== name);
+      });
+      if (name === "worlds") renderWorlds();
+      if (name === "library") renderLibrary();
+      if (name === "rewards") renderRewards();
+    }
+
+    function goHome() {
+      document.body.className = "";
+      spawnMagicParticles("jungle");
+      openScreen("home");
+    }
+
+    function openModal(id) {
+      if (id === "installModal") drawAppIcon(document.getElementById("bigIconCanvas"));
+      if (id === "settingsModal") {
+        document.getElementById("musicRange").value = Math.round(state.musicVol * 100);
+        document.getElementById("sfxRange").value = Math.round(state.sfxVol * 100);
+        document.getElementById("musicVal").textContent = `${Math.round(state.musicVol * 100)}%`;
+        document.getElementById("sfxVal").textContent = `${Math.round(state.sfxVol * 100)}%`;
+        document.getElementById("timerToggle").checked = state.showTimer;
+      }
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function updateVolumes() {
+      const m = Number(document.getElementById("musicRange").value);
+      const s = Number(document.getElementById("sfxRange").value);
+      state.musicVol = m / 100;
+      state.sfxVol = s / 100;
+      document.getElementById("musicVal").textContent = `${m}%`;
+      document.getElementById("sfxVal").textContent = `${s}%`;
+      saveState();
+    }
+
+    function updateTimerSetting() {
+      state.showTimer = document.getElementById("timerToggle").checked;
+      saveState();
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderAll() {
+      applyI18n();
+      renderHomeParade();
+      renderWorlds();
+      renderLibrary();
+      renderRewards();
+    }
+
+    loadState();
+    drawAppIcon(document.getElementById("brandIconCanvas"));
+    spawnMagicParticles("jungle");
+    renderAll();
+  </script>
+</body>
+</html>
