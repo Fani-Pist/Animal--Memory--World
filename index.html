@@ -6,306 +6,569 @@
   <meta name="theme-color" content="#ff9800" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-title" content="Ζωάκια Μνήμη" />
   <title>Τρεις Μαγικοί Κόσμοι Μνήμης</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap');
+    /* =====================================================================
+       DESIGN TOKENS & RESET
+       ===================================================================== */
+    :root {
+      --wood-top: #e38b2d;
+      --wood-mid: #be6b18;
+      --wood-bot: #8c480a;
+      --wood-border: #4e2303;
+      --gold-light: #ffe066;
+      --gold-mid: #f5b014;
+      --gold-dark: #b37400;
+      --green-top: #79e619;
+      --green-mid: #3fb814;
+      --green-bot: #207a09;
+      --font-display: 'Fredoka', 'Nunito', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
 
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body, html {
+    html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      font-family: 'Nunito', sans-serif;
       overflow: hidden;
-      background: #1a2a1a;
+      font-family: var(--font-body);
+      background: #102016;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* Φόντα Κόσμων */
-    .bg-home {
-      background: linear-gradient(180deg, #4fc3f7 0%, #81c784 50%, #388e3c 100%);
-    }
-    .bg-jungle {
-      background: radial-gradient(circle at 20% 20%, #80deea 0%, transparent 40%),
-                  linear-gradient(180deg, #29b6f6 0%, #66bb6a 45%, #1b5e20 100%);
-    }
-    .bg-savanna {
-      background: radial-gradient(circle at 75% 25%, #fff59d 0%, #ffb74d 35%, transparent 65%),
-                  linear-gradient(180deg, #ff7043 0%, #ffa726 45%, #d87a16 75%, #8d6e63 100%);
-    }
-    .bg-ocean {
-      background: radial-gradient(circle at 50% 0%, #b3e5fc 0%, #039be5 45%, #01579b 100%);
-    }
-
-    #app {
+    /* Main game stage sized cleanly for mobile and desktop */
+    #game-stage {
       position: relative;
       width: 100%;
       height: 100%;
-      max-width: 600px;
-      margin: 0 auto;
+      max-width: 680px;
+      max-height: 1040px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px;
-      box-shadow: 0 0 30px rgba(0,0,0,0.5);
-      overflow: hidden;
+      padding: clamp(8px, 2.2vw, 18px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
     }
 
-    /* Διακοσμητικά στοιχεία τοπίου */
-    .scenery-decor {
+    @media (min-width: 681px) and (min-height: 700px) {
+      #game-stage {
+        border-radius: 24px;
+        border: 4px solid rgba(255, 224, 102, 0.45);
+      }
+    }
+
+    /* =====================================================================
+       ILLUSTRATED SCENE CANVAS & LAYER STACKING
+       ===================================================================== */
+    #scene-canvas {
       position: absolute;
       inset: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
       z-index: 0;
-      overflow: hidden;
-    }
-    .decor-item {
-      position: absolute;
-      font-size: 4rem;
-      opacity: 0.85;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
+      pointer-events: none;
     }
 
-    /* Ξύλινες Πινακίδες */
-    .wood-sign {
-      background: linear-gradient(180deg, #d9822b 0%, #a85a14 100%);
-      border: 4px solid #5c2d06;
-      border-radius: 18px;
-      box-shadow: 0 6px 0 #4a2304, 0 10px 15px rgba(0,0,0,0.35), inset 0 3px 2px rgba(255,220,150,0.5);
-      color: #fff;
-      text-shadow: 2px 2px 0 #4a2304, -1px -1px 0 #4a2304, 1px -1px 0 #4a2304, -1px 1px 0 #4a2304;
-      font-family: 'Fredoka One', cursive;
-      text-align: center;
-      padding: 8px 20px;
+    .ui-layer {
       position: relative;
       z-index: 2;
-    }
-
-    /* Κουμπιά Γωνιών (Σπίτι & Ήχος) */
-    .top-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      z-index: 5;
-      gap: 8px;
+      flex-direction: column;
+      width: 100%;
     }
 
-    .circle-btn {
-      width: 54px;
-      height: 54px;
+    /* =====================================================================
+       TOP HEADER: HOME BUTTON, WOODEN SIGN, DIFFICULTY PILL, SOUND BUTTON
+       ===================================================================== */
+    .top-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 6;
+    }
+
+    .round-btn {
+      width: clamp(48px, 12vw, 64px);
+      height: clamp(48px, 12vw, 64px);
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffd54f, #ff8f00);
-      border: 4px solid #fff;
-      box-shadow: 0 5px 0 #b25900, 0 8px 12px rgba(0,0,0,0.35);
-      font-size: 26px;
+      border: 3.5px solid #ffffff;
+      background: radial-gradient(circle at 32% 28%, #ffe57f 0%, #ffa726 52%, #ef6c00 100%);
+      box-shadow:
+        0 5px 0 #9c3d00,
+        0 9px 14px rgba(0, 0, 0, 0.42),
+        inset 0 2px 4px rgba(255, 255, 255, 0.7);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.1s;
-    }
-    .circle-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #b25900;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      padding: 0;
     }
 
-    .title-group {
+    .round-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #9c3d00, 0 4px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .round-btn svg {
+      width: 62%;
+      height: 62%;
+      filter: drop-shadow(0 2px 2px rgba(92, 32, 0, 0.55));
+    }
+
+    .center-sign-stack {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      flex: 1;
+      min-width: 0;
     }
 
-    .world-title {
-      font-size: clamp(1.1rem, 4.5vw, 1.5rem);
-      width: 100%;
+    .wood-plank {
+      position: relative;
+      background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 52%, var(--wood-bot) 100%);
+      border: 3.5px solid var(--wood-border);
+      border-radius: 16px;
+      box-shadow:
+        0 5px 0 #3b1902,
+        0 10px 16px rgba(0, 0, 0, 0.4),
+        inset 0 2px 3px rgba(255, 226, 165, 0.65),
+        inset 0 -3px 4px rgba(45, 18, 0, 0.55);
+      color: #ffffff;
+      font-family: var(--font-display);
+      text-align: center;
+      letter-spacing: 0.3px;
+      text-shadow:
+        0 3px 0 #4d2203,
+        -1.5px -1.5px 0 #4d2203,
+        1.5px -1.5px 0 #4d2203,
+        -1.5px 1.5px 0 #4d2203,
+        1.5px 1.5px 0 #4d2203;
     }
 
-    .difficulty-badge {
-      background: linear-gradient(180deg, #76ff03 0%, #388e3c 100%);
-      border: 3px solid #fff;
-      border-radius: 20px;
-      padding: 3px 18px;
-      color: #fff;
-      font-weight: 900;
-      font-size: 1rem;
-      margin-top: -6px;
-      box-shadow: 0 4px 0 #1b5e20;
-      text-shadow: 1px 1px 2px #1b5e20;
+    /* Wood grain & rivets detail */
+    .wood-plank::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 233, 178, 0.28);
+      pointer-events: none;
     }
 
-    .sub-prompt {
-      color: #fff;
-      font-weight: 900;
-      font-size: 1.05rem;
+    .title-plank {
+      padding: clamp(6px, 1.5vw, 11px) clamp(14px, 4vw, 32px);
+      font-size: clamp(1.05rem, 4.4vw, 1.85rem);
+      line-height: 1.15;
+      max-width: 100%;
+    }
+
+    .difficulty-pill {
+      margin-top: -5px;
+      z-index: 2;
+      background: linear-gradient(180deg, var(--green-top) 0%, var(--green-mid) 55%, var(--green-bot) 100%);
+      border: 3px solid #ffffff;
+      border-radius: 999px;
+      padding: 2px clamp(14px, 4vw, 24px);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: clamp(0.85rem, 3.2vw, 1.15rem);
+      line-height: 1.2;
+      box-shadow: 0 4px 0 #185e06, 0 6px 10px rgba(0, 0, 0, 0.35);
+      text-shadow:
+        0 2px 0 #185e06,
+        -1px -1px 0 #185e06,
+        1px -1px 0 #185e06,
+        -1px 1px 0 #185e06,
+        1px 1px 0 #185e06;
+    }
+
+    .prompt-label {
       margin-top: 4px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.8), 0 0 2px #d32f2f;
+      font-family: var(--font-display);
+      font-size: clamp(0.92rem, 3.5vw, 1.28rem);
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.75),
+        -1.5px -1.5px 0 #9e1b1b,
+        1.5px -1.5px 0 #9e1b1b,
+        -1.5px 1.5px 0 #9e1b1b,
+        1.5px 1.5px 0 #9e1b1b;
     }
 
-    /* Πλέγμα Καρτών */
-    .board-wrapper {
+    /* Quick world switcher & shuffle toolbar inside active levels */
+    .level-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      z-index: 6;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .world-switcher-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(20, 28, 22, 0.58);
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 224, 102, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .world-pill-btn {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: clamp(0.72rem, 2.7vw, 0.9rem);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      line-height: 1.1;
+    }
+
+    .world-pill-btn:active {
+      transform: translateY(2px);
+    }
+
+    .world-pill-btn.active {
+      background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%);
+      color: #4a2000;
+      border-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .shuffle-replay-btn {
+      background: linear-gradient(180deg, #ffb74d 0%, #f57c00 60%, #e65100 100%);
+      border: 2.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 5px 13px;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: clamp(0.76rem, 2.9vw, 0.96rem);
+      box-shadow: 0 3.5px 0 #7a2900, 0 6px 12px rgba(0, 0, 0, 0.38);
+      text-shadow: 0 1.5px 0 #5c1d00;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      line-height: 1.1;
+    }
+
+    .shuffle-replay-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7a2900;
+    }
+
+    /* =====================================================================
+       HOME SCREEN WORLD SELECTOR
+       ===================================================================== */
+    #home-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2.2vh, 18px);
+      z-index: 5;
+      padding: 8px 6px;
+    }
+
+    .home-subtitle {
+      background: rgba(24, 42, 24, 0.72);
+      border: 2.5px solid rgba(255, 224, 102, 0.85);
+      color: #fff8dc;
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 3.6vw, 1.25rem);
+      padding: 6px 18px;
+      border-radius: 999px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .world-select-card {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      border: 3.5px solid #ffffff;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      text-align: left;
+    }
+
+    .world-select-card:active {
+      transform: translateY(4px) scale(0.99);
+    }
+
+    .world-select-jungle {
+      background: linear-gradient(135deg, #43a047 0%, #1b5e20 100%);
+      box-shadow: 0 6px 0 #0d3811, 0 10px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .world-select-savanna {
+      background: linear-gradient(135deg, #ffa726 0%, #e65100 100%);
+      box-shadow: 0 6px 0 #7a2900, 0 10px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .world-select-ocean {
+      background: linear-gradient(135deg, #29b6f6 0%, #01579b 100%);
+      box-shadow: 0 6px 0 #002d52, 0 10px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .world-select-preview {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      border: 2.5px solid var(--gold-light);
+      background: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .world-select-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .world-select-name {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 4vw, 1.35rem);
+      color: #ffffff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      line-height: 1.15;
+    }
+
+    .world-select-meta {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fffde7;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .world-diff-tag {
+      background: linear-gradient(180deg, #79e619 0%, #2e8b10 100%);
+      border: 2.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      box-shadow: 0 3px 0 #164d05;
+      text-shadow: 0 1.5px 0 #164d05;
+      flex-shrink: 0;
+    }
+
+    #install-pwa-btn {
+      display: none;
+      background: linear-gradient(180deg, #fff176 0%, #fbc02d 60%, #f57f17 100%);
+      border: 3px solid #ffffff;
+      border-radius: 999px;
+      padding: 9px 20px;
+      color: #4a2303;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      box-shadow: 0 4px 0 #b26a00, 0 8px 14px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    #install-pwa-btn:active {
+      transform: translateY(3px);
+    }
+
+    /* =====================================================================
+       MEMORY BOARD & GOLD-FRAMED 3D ANIMAL CARDS
+       ===================================================================== */
+    #game-board-area {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 3;
-      padding: 8px 0;
+      z-index: 4;
+      width: 100%;
+      padding: clamp(4px, 1.5vh, 12px) 0;
     }
 
     .cards-grid {
       display: grid;
-      gap: 10px;
+      gap: clamp(8px, 2.2vw, 14px);
       width: 100%;
-      max-width: 440px;
+      max-width: 470px;
       justify-items: center;
+      align-items: center;
     }
 
-    /* Διάταξη ανά δυσκολία */
-    .grid-easy { grid-template-columns: repeat(3, 1fr); }
-    .grid-medium { grid-template-columns: repeat(4, 1fr); }
-    .grid-hard { grid-template-columns: repeat(4, 1fr); }
+    /* Easy: 3x2 (6 cards) | Medium: 4x2 (8 cards) | Hard: 4x3 (12 cards) */
+    .grid-easy {
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 430px;
+    }
 
-    .card {
+    .grid-medium {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 490px;
+    }
+
+    .grid-hard {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 470px;
+    }
+
+    .memory-card {
       width: 100%;
       aspect-ratio: 1 / 1;
-      perspective: 800px;
+      perspective: 900px;
       cursor: pointer;
+      position: relative;
     }
 
-    .card-inner {
+    .memory-card.grid-hard-item {
+      aspect-ratio: 1.05 / 1;
+    }
+
+    .card-rotator {
       width: 100%;
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: transform 0.48s cubic-bezier(0.2, 0.85, 0.25, 1.15);
     }
 
-    .card.flipped .card-inner,
-    .card.matched .card-inner {
+    .memory-card.flipped .card-rotator,
+    .memory-card.matched .card-rotator {
       transform: rotateY(180deg);
-    }
-
-    .card.matched .card-front {
-      box-shadow: 0 0 18px #ffeb3b, inset 0 0 10px #ffd600;
-      border-color: #76ff03;
     }
 
     .card-face {
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
-      border-radius: 18px;
-      border: 4px solid #ffd54f;
-      box-shadow: 0 5px 0 #c79100, 0 8px 12px rgba(0,0,0,0.35);
+      -webkit-backface-visibility: hidden;
+      border-radius: clamp(14px, 3.6vw, 22px);
+      border: 4px solid var(--gold-light);
+      box-shadow:
+        0 0 0 2.5px var(--gold-dark),
+        0 6px 0 #8a5600,
+        0 10px 16px rgba(0, 0, 0, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      overflow: hidden;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
+    /* Card Back: Rich golden-amber ornamental emblem */
     .card-back {
-      background: linear-gradient(135deg, #ffb300 0%, #f57c00 100%);
-      font-size: 2.2rem;
-      color: #fff;
-      text-shadow: 2px 2px 0 #b25900;
+      background: linear-gradient(145deg, #ffd54f 0%, #ffb300 48%, #ef6c00 100%);
     }
 
+    .card-back-inner {
+      width: 82%;
+      height: 82%;
+      border-radius: 12px;
+      border: 2.5px dashed rgba(255, 250, 220, 0.78);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), rgba(130, 55, 0, 0.22));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Card Front: Bright radial backdrop + 3D SVG animal artwork */
     .card-front {
-      background: radial-gradient(circle, #ffffff 40%, #e1f5fe 100%);
+      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #fffde7 58%, #ffe082 100%);
       transform: rotateY(180deg);
+      padding: 4px;
     }
 
-    .animal-emoji {
-      font-size: clamp(2.4rem, 10vw, 3.6rem);
-      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.25));
-      line-height: 1;
-    }
-
-    .animal-label {
-      font-size: 0.7rem;
-      font-weight: 900;
-      color: #4e342e;
-      margin-top: 2px;
-    }
-
-    /* Κάτω Μπάρα */
-    .bottom-bar {
-      display: flex;
-      justify-content: center;
-      z-index: 4;
-    }
-    .bottom-sign {
-      font-size: 1.2rem;
-      padding: 8px 32px;
-    }
-
-    /* Αρχική Οθόνη */
-    .home-screen {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      z-index: 5;
-      text-align: center;
-    }
-
-    .world-card-btn {
+    .card-front svg {
       width: 92%;
-      max-width: 380px;
-      padding: 14px 18px;
-      border-radius: 22px;
-      border: 4px solid #fff;
-      color: #fff;
-      font-family: 'Fredoka One', cursive;
-      font-size: 1.25rem;
+      height: 92%;
+      filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.22));
+    }
+
+    .memory-card.matched .card-front {
+      border-color: #b9ff4a;
+      box-shadow:
+        0 0 0 2.5px #2e7d32,
+        0 0 18px rgba(185, 255, 74, 0.85),
+        0 6px 0 #1b5e20,
+        inset 0 0 12px rgba(118, 255, 3, 0.45);
+      animation: matchPulse 0.42s ease;
+    }
+
+    .memory-card.mismatch .card-rotator {
+      animation: shakeCard 0.4s ease;
+    }
+
+    @keyframes matchPulse {
+      0% { transform: rotateY(180deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.07); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      25% { transform: rotateY(180deg) translateX(-6px); }
+      75% { transform: rotateY(180deg) translateX(6px); }
+    }
+
+    /* =====================================================================
+       BOTTOM WOODEN BAR ("Βρες τα ζευγάρια!")
+       ===================================================================== */
+    .bottom-footer {
       display: flex;
+      justify-content: center;
       align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      box-shadow: 0 6px 0 rgba(0,0,0,0.3), 0 10px 15px rgba(0,0,0,0.25);
-      text-shadow: 2px 2px 0 rgba(0,0,0,0.45);
-      transition: transform 0.12s;
-    }
-    .world-card-btn:active { transform: translateY(4px); }
-    .btn-jungle { background: linear-gradient(135deg, #43a047, #1b5e20); }
-    .btn-savanna { background: linear-gradient(135deg, #fb8c00, #e65100); }
-    .btn-ocean { background: linear-gradient(135deg, #039be5, #01579b); }
-
-    .install-btn {
-      background: linear-gradient(180deg, #ffeb3b, #fbc02d);
-      color: #4e342e;
-      border: 3px solid #fff;
-      border-radius: 25px;
-      padding: 10px 22px;
-      font-weight: 900;
-      font-size: 1rem;
-      box-shadow: 0 4px 0 #f57f17;
-      cursor: pointer;
-      display: none;
+      z-index: 6;
+      padding-bottom: 2px;
     }
 
-    /* Οθόνη Βραβείου & Πυροτεχνημάτων */
-    .victory-overlay {
+    .bottom-plank {
+      padding: clamp(6px, 1.4vw, 10px) clamp(24px, 8vw, 54px);
+      font-size: clamp(1rem, 4.2vw, 1.55rem);
+      line-height: 1.15;
+    }
+
+    /* =====================================================================
+       END-OF-LEVEL CELEBRATION OVERLAY (FIREWORKS + THEMED TROPHY)
+       ===================================================================== */
+    #victory-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(3px);
+      z-index: 30;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 16px;
-      z-index: 20;
+      padding: clamp(12px, 3vw, 24px);
+      background: radial-gradient(circle at 50% 42%, rgba(255, 235, 130, 0.16) 0%, rgba(10, 16, 28, 0.62) 100%);
     }
 
     #fireworks-canvas {
@@ -314,441 +577,1577 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 21;
+      z-index: 31;
     }
 
-    .trophy-box {
-      z-index: 22;
+    .victory-banner {
+      z-index: 33;
+      padding: 8px clamp(26px, 8vw, 48px);
+      font-size: clamp(1.6rem, 6.5vw, 2.5rem);
+      animation: bannerDrop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    }
+
+    @keyframes bannerDrop {
+      0% { transform: translateY(-40px) scale(0.7); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .reward-showcase {
+      z-index: 33;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      gap: 8px;
+      max-width: 92%;
     }
 
-    @keyframes popIn {
-      0% { transform: scale(0.3); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    .trophy-stage {
+      position: relative;
+      width: clamp(170px, 46vw, 235px);
+      height: clamp(165px, 44vw, 225px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: trophyFloat 2.2s ease-in-out infinite;
     }
 
-    .trophy-icon {
-      font-size: 6.5rem;
-      filter: drop-shadow(0 10px 15px rgba(255, 215, 0, 0.7));
-      animation: bounce 1.5s infinite ease-in-out;
+    @keyframes trophyFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
     }
 
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-12px); }
+    .trophy-stage svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 12px 22px rgba(255, 200, 30, 0.55));
     }
 
-    .trophy-animals {
-      font-size: 2.8rem;
-      margin-top: -10px;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+    .reward-title-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 5vw, 1.9rem);
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.75),
+        -2px -2px 0 #3e1d04,
+        2px -2px 0 #3e1d04,
+        -2px 2px 0 #3e1d04,
+        2px 2px 0 #3e1d04;
     }
 
-    .trophy-text {
-      color: #fff;
-      font-family: 'Fredoka One', cursive;
-      font-size: 1.6rem;
-      text-shadow: 2px 2px 0 #3e2723, 0 0 12px #ff9800;
-      margin: 8px 0;
-    }
-
-    .next-btn {
-      background: linear-gradient(180deg, #76ff03 0%, #2e7d32 100%);
-      border: 4px solid #fff;
-      border-radius: 30px;
-      padding: 12px 42px;
-      color: #fff;
-      font-family: 'Fredoka One', cursive;
-      font-size: 1.5rem;
-      box-shadow: 0 6px 0 #1b5e20, 0 10px 20px rgba(0,0,0,0.4);
-      text-shadow: 2px 2px 0 #1b5e20;
+    .next-level-btn {
+      z-index: 33;
+      background: linear-gradient(180deg, var(--green-top) 0%, var(--green-mid) 55%, var(--green-bot) 100%);
+      border: 3.5px solid #ffffff;
+      border-radius: 999px;
+      padding: clamp(10px, 2.4vh, 14px) clamp(32px, 9vw, 56px);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 4.8vw, 1.7rem);
+      box-shadow:
+        0 6px 0 #175c06,
+        0 12px 22px rgba(0, 0, 0, 0.5),
+        inset 0 2px 4px rgba(255, 255, 255, 0.65);
+      text-shadow:
+        0 2.5px 0 #175c06,
+        -1.5px -1.5px 0 #175c06,
+        1.5px -1.5px 0 #175c06,
+        -1.5px 1.5px 0 #175c06,
+        1.5px 1.5px 0 #175c06;
       cursor: pointer;
-      z-index: 22;
+      transition: transform 0.12s ease;
     }
-    .next-btn:active { transform: translateY(4px); }
 
-    .hidden { display: none !important; }
+    .next-level-btn:active {
+      transform: translateY(4px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
+  <div id="game-stage">
+    <!-- Illustrated background + side characters rendered on Canvas -->
+    <canvas id="scene-canvas"></canvas>
 
-<div id="app" class="bg-home">
-  <div id="scenery" class="scenery-decor"></div>
+    <!-- Top Bar -->
+    <header class="top-header">
+      <button type="button" id="home-btn" class="round-btn" aria-label="Αρχική">
+        <svg viewBox="0 0 64 64">
+          <path d="M32 10 L8 31 H17 V53 H28 V39 H36 V53 H47 V31 H56 Z"
+                fill="#ffffff" stroke="#b25900" stroke-width="3" stroke-linejoin="round" />
+        </svg>
+      </button>
 
-  <!-- Πάνω Μπάρα -->
-  <div class="top-bar">
-    <button class="circle-btn" id="btn-home" title="Αρχική">🏠</button>
-    <div class="title-group" id="header-info">
-      <div class="wood-sign world-title" id="sign-title">Μαγικοί Κόσμοι</div>
-      <div class="difficulty-badge hidden" id="badge-diff">Εύκολη</div>
-      <div class="sub-prompt hidden" id="sub-prompt">Βρες τα ζευγάρια!</div>
-    </div>
-    <button class="circle-btn" id="btn-sound" title="Ήχος">🔊</button>
-  </div>
+      <div class="center-sign-stack">
+        <div id="world-title-plank" class="wood-plank title-plank">Τρεις Μαγικοί Κόσμοι</div>
+        <div id="difficulty-badge" class="difficulty-pill hidden">Εύκολη</div>
+        <div id="prompt-text" class="prompt-label hidden">Βρες τα ζευγάρια!</div>
+      </div>
 
-  <!-- Αρχική Οθόνη Επιλογής Κόσμου -->
-  <div id="home-view" class="home-screen">
-    <div style="font-size: 3.5rem;">🐯🦁🐬</div>
-    <p style="color:#fff; font-weight:900; font-size:1.15rem; text-shadow:1px 1px 3px #000; margin:0;">
-      Διάλεξε έναν Μαγικό Κόσμο:
-    </p>
+      <button type="button" id="sound-btn" class="round-btn" aria-label="Ήχος">
+        <svg id="sound-icon-on" viewBox="0 0 64 64">
+          <path d="M14 25 H24 L37 14 V50 L24 39 H14 Z"
+                fill="#ffffff" stroke="#b25900" stroke-width="3" stroke-linejoin="round" />
+          <path d="M44 23 C49 27.5 49 36.5 44 41"
+                fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M50 17 C58 24.5 58 39.5 50 47"
+                fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <svg id="sound-icon-off" class="hidden" viewBox="0 0 64 64">
+          <path d="M14 25 H24 L37 14 V50 L24 39 H14 Z"
+                fill="#ffffff" stroke="#b25900" stroke-width="3" stroke-linejoin="round" />
+          <path d="M44 25 L55 39 M55 25 L44 39"
+                stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
 
-    <button class="world-card-btn btn-jungle" onclick="startWorld(0)">
-      <span>🌴 1. Μαγική Ζούγκλα</span>
-      <span style="font-size:0.9rem; background:rgba(0,0,0,0.25); padding:4px 10px; border-radius:12px;">Εύκολη</span>
-    </button>
-
-    <button class="world-card-btn btn-savanna" onclick="startWorld(1)">
-      <span>🌅 2. Χρυσή Σαβάνα</span>
-      <span style="font-size:0.9rem; background:rgba(0,0,0,0.25); padding:4px 10px; border-radius:12px;">Μέτρια</span>
-    </button>
-
-    <button class="world-card-btn btn-ocean" onclick="startWorld(2)">
-      <span>🌊 3. Μαγικός Βυθός</span>
-      <span style="font-size:0.9rem; background:rgba(0,0,0,0.25); padding:4px 10px; border-radius:12px;">Δύσκολη</span>
-    </button>
-
-    <button id="btn-install" class="install-btn">📲 Εγκατάσταση στο Κινητό</button>
-  </div>
-
-  <!-- Ταμπλό Παιχνιδιού -->
-  <div id="game-view" class="board-wrapper hidden">
-    <div id="cards-grid" class="cards-grid"></div>
-  </div>
-
-  <!-- Κάτω Ξύλινη Μπάρα -->
-  <div id="bottom-bar" class="bottom-bar hidden">
-    <div class="wood-sign bottom-sign">Βρες τα ζευγάρια!</div>
-  </div>
-
-  <!-- Οθόνη Νίκης με Πυροτεχνήματα & Κύπελλο -->
-  <div id="victory-view" class="victory-overlay hidden">
-    <canvas id="fireworks-canvas"></canvas>
-    <div class="wood-sign" style="font-size: 2.2rem; padding: 10px 36px; z-index:22;">ΜΠΡΑΒΟ!</div>
-
-    <div class="trophy-box">
-      <div class="trophy-icon" id="trophy-icon">🏆</div>
-      <div class="trophy-animals" id="trophy-animals">🐵🐯🐘🐼</div>
-      <div class="trophy-text" id="trophy-text">Κέρδισες το Κύπελλο της Ζούγκλας!</div>
+    <!-- Quick Level Switcher & Shuffle Controls (visible inside levels) -->
+    <div id="level-controls-bar" class="level-controls-bar hidden">
+      <div class="world-switcher-group" role="group" aria-label="Επιλογή πίστας">
+        <button type="button" class="world-pill-btn" data-switch-world="jungle">1. Ζούγκλα</button>
+        <button type="button" class="world-pill-btn" data-switch-world="savanna">2. Σαβάνα</button>
+        <button type="button" class="world-pill-btn" data-switch-world="ocean">3. Βυθός</button>
+      </div>
+      <button type="button" id="shuffle-replay-btn" class="shuffle-replay-btn">🔀 Ανακάτεμα</button>
     </div>
 
-    <button class="next-btn" id="btn-next">Επόμενο</button>
-  </div>
-</div>
+    <!-- Home World Selection View -->
+    <main id="home-screen">
+      <div class="home-subtitle">Επίλεξε Μαγικό Κόσμο Μνήμης</div>
 
-<script>
-  // Δεδομένα των 3 Κόσμων (ακριβώς όπως στις εικόνες)
-  const WORLDS = [
-    {
-      id: 0,
-      title: "1. Μαγική Ζούγκλα",
-      difficulty: "Εύκολη",
-      gridClass: "grid-easy",
-      bgClass: "bg-jungle",
-      decor: [
-        { emoji: "🌴", top: "10%", left: "-10px" },
-        { emoji: "🦜", top: "14%", right: "5px" },
-        { emoji: "🐒", top: "16%", left: "8px" },
-        { emoji: "🌺", bottom: "8%", left: "10px" },
-        { emoji: "🌸", bottom: "8%", right: "10px" }
-      ],
-      animals: [
-        { emoji: "🐯", name: "Τιγράκι" },
-        { emoji: "🐘", name: "Ελεφαντάκι" },
-        { emoji: "🐼", name: "Πάντα" }
-      ],
-      trophyIcon: "🏆🍌",
-      trophyAnimals: "🐵 🐯 🐘 🐼",
-      trophyText: "Κέρδισες το Κύπελλο της Ζούγκλας!"
-    },
-    {
-      id: 1,
-      title: "2. Χρυσή Σαβάνα",
-      difficulty: "Μέτρια",
-      gridClass: "grid-medium",
-      bgClass: "bg-savanna",
-      decor: [
-        { emoji: "🌳", top: "12%", left: "-5px" },
-        { emoji: "☀️", top: "14%", right: "15px" },
-        { emoji: "🌾", bottom: "7%", left: "10px" },
-        { emoji: "🌾", bottom: "7%", right: "10px" }
-      ],
-      animals: [
-        { emoji: "🦁", name: "Λιονταράκι" },
-        { emoji: "🦓", name: "Ζέβρα" },
-        { emoji: "🦒", name: "Καμηλοπάρδαλη" },
-        { emoji: "🦛", name: "Ιπποπόταμος" }
-      ],
-      trophyIcon: "☀️🏆",
-      trophyAnimals: "🦁 🦓 🦒",
-      trophyText: "Κέρδισες το Κύπελλο της Σαβάνας!"
-    },
-    {
-      id: 2,
-      title: "3. Μαγικός Βυθός",
-      difficulty: "Δύσκολη",
-      gridClass: "grid-hard",
-      bgClass: "bg-ocean",
-      decor: [
-        { emoji: "🫧", top: "14%", left: "15px" },
-        { emoji: "🫧", top: "16%", right: "20px" },
-        { emoji: "🪸", bottom: "7%", left: "8px" },
-        { emoji: "🐚", bottom: "7%", right: "12px" }
-      ],
-      animals: [
-        { emoji: "🐠", name: "Ψαράκι" },
-        { emoji: "🐙", name: "Χταποδάκι" },
-        { emoji: "⭐", name: "Αστερίας" },
-        { emoji: "🐬", name: "Δελφίνι" },
-        { emoji: "🐢", name: "Χελωνάκι" },
-        { emoji: "🦀", name: "Καβουράκι" }
-      ],
-      trophyIcon: "🏆🐚",
-      trophyAnimals: "🐬 🐠 🐙 🐢",
-      trophyText: "Κέρδισες το Κύπελλο του Βυθού!"
-    }
-  ];
-
-  let currentWorldIdx = 0;
-  let flippedCards = [];
-  let matchedPairs = 0;
-  let lockBoard = false;
-  let soundEnabled = true;
-  let fireworksAnimId = null;
-
-  // Σύστημα Ήχων χωρίς εξωτερικά αρχεία (Web Audio API)
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
-    if (!soundEnabled) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-    gain.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(audioCtx.currentTime + delay);
-    osc.stop(audioCtx.currentTime + delay + duration);
-  }
-
-  function soundFlip() { playTone(420, 'triangle', 0.1); }
-  function soundMatch() {
-    playTone(523.25, 'sine', 0.15, 0);
-    playTone(659.25, 'sine', 0.2, 0.1);
-  }
-  function soundWin() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', 0.25, i * 0.12));
-  }
-
-  // Κουμπιά Πλοήγησης
-  document.getElementById('btn-sound').addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
-  });
-
-  document.getElementById('btn-home').addEventListener('click', showHome);
-  document.getElementById('btn-next').addEventListener('click', () => {
-    stopFireworks();
-    const nextIdx = (currentWorldIdx + 1) % WORLDS.length;
-    startWorld(nextIdx);
-  });
-
-  function showHome() {
-    stopFireworks();
-    const app = document.getElementById('app');
-    app.className = 'bg-home';
-    document.getElementById('scenery').innerHTML = '';
-    document.getElementById('sign-title').textContent = 'Μαγικοί Κόσμοι';
-    document.getElementById('badge-diff').classList.add('hidden');
-    document.getElementById('sub-prompt').classList.add('hidden');
-    document.getElementById('home-view').classList.remove('hidden');
-    document.getElementById('game-view').classList.add('hidden');
-    document.getElementById('bottom-bar').classList.add('hidden');
-    document.getElementById('victory-view').classList.add('hidden');
-  }
-
-  function startWorld(idx) {
-    currentWorldIdx = idx;
-    const world = WORLDS[idx];
-    matchedPairs = 0;
-    flippedCards = [];
-    lockBoard = false;
-
-    const app = document.getElementById('app');
-    app.className = world.bgClass;
-
-    // Διακοσμητικά τοπίου
-    const scenery = document.getElementById('scenery');
-    scenery.innerHTML = world.decor.map(d => {
-      const style = Object.entries(d).filter(([k]) => k !== 'emoji').map(([k, v]) => `${k}:${v}`).join(';');
-      return `<div class="decor-item" style="${style}">${d.emoji}</div>`;
-    }).join('');
-
-    document.getElementById('sign-title').textContent = world.title;
-    const badge = document.getElementById('badge-diff');
-    badge.textContent = world.difficulty;
-    badge.classList.remove('hidden');
-    document.getElementById('sub-prompt').classList.remove('hidden');
-
-    document.getElementById('home-view').classList.add('hidden');
-    document.getElementById('victory-view').classList.add('hidden');
-    document.getElementById('game-view').classList.remove('hidden');
-    document.getElementById('bottom-bar').classList.remove('hidden');
-
-    // Δημιουργία και ανακάτεμα καρτών
-    const deck = [...world.animals, ...world.animals]
-      .sort(() => Math.random() - 0.5);
-
-    const grid = document.getElementById('cards-grid');
-    grid.className = `cards-grid ${world.gridClass}`;
-    grid.innerHTML = '';
-
-    deck.forEach((animal) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.dataset.name = animal.name;
-      card.innerHTML = `
-        <div class="card-inner">
-          <div class="card-face card-back">🐾</div>
-          <div class="card-face card-front">
-            <div class="animal-emoji">${animal.emoji}</div>
-            <div class="animal-label">${animal.name}</div>
-          </div>
+      <button type="button" class="world-select-card world-select-jungle" data-world="jungle">
+        <div id="preview-jungle" class="world-select-preview"></div>
+        <div class="world-select-info">
+          <div class="world-select-name">1. Μαγική Ζούγκλα</div>
+          <div class="world-select-meta">Τίγρης • Ελέφαντας • Πάντα</div>
         </div>
-      `;
-      card.addEventListener('click', () => flipCard(card));
-      grid.appendChild(card);
-    });
-  }
+        <span class="world-diff-tag">Εύκολη</span>
+      </button>
 
-  function flipCard(card) {
-    if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-    soundFlip();
-    card.classList.add('flipped');
-    flippedCards.push(card);
+      <button type="button" class="world-select-card world-select-savanna" data-world="savanna">
+        <div id="preview-savanna" class="world-select-preview"></div>
+        <div class="world-select-info">
+          <div class="world-select-name">2. Χρυσή Σαβάνα</div>
+          <div class="world-select-meta">Λιοντάρι • Ζέβρα • Καμηλοπάρδαλη • Ιπποπόταμος</div>
+        </div>
+        <span class="world-diff-tag">Μέτρια</span>
+      </button>
 
-    if (flippedCards.length === 2) {
-      checkMatch();
-    }
-  }
+      <button type="button" class="world-select-card world-select-ocean" data-world="ocean">
+        <div id="preview-ocean" class="world-select-preview"></div>
+        <div class="world-select-info">
+          <div class="world-select-name">3. Μαγικός Βυθός</div>
+          <div class="world-select-meta">Ψάρι Κλόουν • Χταπόδι • Αστερίας • Δελφίνι • Χελώνα • Καβούρι</div>
+        </div>
+        <span class="world-diff-tag">Δύσκολη</span>
+      </button>
 
-  function checkMatch() {
-    lockBoard = true;
-    const [c1, c2] = flippedCards;
-    const isMatch = c1.dataset.name === c2.dataset.name;
+      <button type="button" id="install-pwa-btn">📲 Εγκατάσταση Εφαρμογής</button>
+    </main>
 
-    if (isMatch) {
-      soundMatch();
-      c1.classList.add('matched');
-      c2.classList.add('matched');
-      flippedCards = [];
-      lockBoard = false;
-      matchedPairs++;
+    <!-- Active Memory Game Grid -->
+    <main id="game-board-area" class="hidden">
+      <div id="cards-grid" class="cards-grid"></div>
+    </main>
 
-      if (matchedPairs === WORLDS[currentWorldIdx].animals.length) {
-        setTimeout(showVictory, 600);
-      }
-    } else {
-      setTimeout(() => {
-        c1.classList.remove('flipped');
-        c2.classList.remove('flipped');
-        flippedCards = [];
-        lockBoard = false;
-      }, 850);
-    }
-  }
+    <!-- Bottom Wooden Sign -->
+    <footer id="bottom-footer" class="bottom-footer hidden">
+      <div class="wood-plank bottom-plank">Βρες τα ζευγάρια!</div>
+    </footer>
 
-  function showVictory() {
-    soundWin();
-    const world = WORLDS[currentWorldIdx];
-    document.getElementById('trophy-icon').textContent = world.trophyIcon;
-    document.getElementById('trophy-animals').textContent = world.trophyAnimals;
-    document.getElementById('trophy-text').textContent = world.trophyText;
-    document.getElementById('victory-view').classList.remove('hidden');
-    startFireworks();
-  }
+    <!-- End-of-Level Celebration Overlay -->
+    <section id="victory-overlay" class="hidden" aria-live="polite">
+      <canvas id="fireworks-canvas"></canvas>
+      <div class="wood-plank victory-banner">ΜΠΡΑΒΟ!</div>
 
-  // Πυροτεχνήματα
-  function startFireworks() {
-    const canvas = document.getElementById('fireworks-canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
+      <div class="reward-showcase">
+        <div id="trophy-stage" class="trophy-stage"></div>
+        <div id="reward-title-text" class="reward-title-text">Κέρδισες το Κύπελλο της Ζούγκλας!</div>
+      </div>
 
-    let particles = [];
-    const colors = ['#ffeb3b', '#ff5252', '#40c4ff', '#69f0ae', '#e040fb', '#ffab40'];
+      <button type="button" id="next-level-btn" class="next-level-btn">Επόμενο</button>
+    </section>
+  </div>
 
-    function createBurst() {
-      const x = Math.random() * canvas.width;
-      const y = Math.random() * (canvas.height * 0.55);
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36;
-        const speed = 1.5 + Math.random() * 3.5;
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          color
-        });
-      }
-    }
+  <script>
+    /* =====================================================================
+       1. PWA MANIFEST & ICON GENERATION (Works seamlessly over HTTPS/GitHub)
+       ===================================================================== */
+    function createAnimalIconDataUrl(size = 512) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
 
-    let timer = 0;
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (timer % 28 === 0) createBurst();
-      timer++;
+      // Warm sunny radial background
+      const grad = ctx.createRadialGradient(size * 0.5, size * 0.35, size * 0.08, size * 0.5, size * 0.5, size * 0.72);
+      grad.addColorStop(0, '#fff59d');
+      grad.addColorStop(0.55, '#ffb74d');
+      grad.addColorStop(1, '#ef6c00');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
 
-      particles.forEach((p, idx) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.alpha -= 0.015;
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.fillStyle = p.color;
+      // Draw a cute 3D cartoon tiger/lion cub face centered as app icon
+      const cx = size * 0.5;
+      const cy = size * 0.54;
+      const r = size * 0.31;
+
+      // Ears
+      ctx.fillStyle = '#f57c00';
+      ctx.strokeStyle = '#4e2303';
+      ctx.lineWidth = size * 0.022;
+      [cx - r * 0.76, cx + r * 0.76].forEach((ex) => {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.arc(ex, cy - r * 0.75, r * 0.28, 0, Math.PI * 2);
         ctx.fill();
-        if (p.alpha <= 0) particles.splice(idx, 1);
+        ctx.stroke();
+        ctx.fillStyle = '#ffcc80';
+        ctx.beginPath();
+        ctx.arc(ex, cy - r * 0.75, r * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f57c00';
       });
 
-      fireworksAnimId = requestAnimationFrame(loop);
+      // Head
+      const headGrad = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r * 1.15);
+      headGrad.addColorStop(0, '#ffb74d');
+      headGrad.addColorStop(1, '#e65100');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Forehead stripes
+      ctx.fillStyle = '#4e2303';
+      [-r * 0.16, 0, r * 0.16].forEach((sx, i) => {
+        ctx.beginPath();
+        ctx.ellipse(cx + sx, cy - r * 0.68, r * 0.055, i === 1 ? r * 0.16 : r * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Cream muzzle patch
+      ctx.fillStyle = '#fff8e1';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + r * 0.28, r * 0.44, r * 0.31, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      [cx - r * 0.34, cx + r * 0.34].forEach((ox) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ox, cy - r * 0.12, r * 0.19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1b1b1b';
+        ctx.beginPath();
+        ctx.arc(ox, cy - r * 0.1, r * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ox - r * 0.04, cy - r * 0.16, r * 0.045, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Nose & smile
+      ctx.fillStyle = '#d84315';
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.13, cy + r * 0.1);
+      ctx.lineTo(cx + r * 0.13, cy + r * 0.1);
+      ctx.lineTo(cx, cy + r * 0.24);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#4e2303';
+      ctx.lineWidth = size * 0.018;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.12, cy + r * 0.28, r * 0.12, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + r * 0.12, cy + r * 0.28, r * 0.12, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      return c.toDataURL('image/png');
     }
-    loop();
-  }
 
-  function stopFireworks() {
-    if (fireworksAnimId) cancelAnimationFrame(fireworksAnimId);
-  }
+    (function setupDynamicManifest() {
+      try {
+        const iconUrl = createAnimalIconDataUrl(512);
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = iconUrl;
+        document.head.appendChild(appleLink);
 
-  // Εγγραφή Service Worker & Κουμπί Εγκατάστασης PWA
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
+        const manifestData = {
+          name: 'Τρεις Μαγικοί Κόσμοι Μνήμης',
+          short_name: 'Ζωάκια Μνήμη',
+          description: 'Παιχνίδι μνήμης με ζωάκια στη Ζούγκλα, τη Σαβάνα και τον Βυθό!',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#1b5e20',
+          theme_color: '#ff9800',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
 
-  let deferredPrompt;
-  const installBtn = document.getElementById('btn-install');
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtn.style.display = 'inline-block';
-  });
+        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (err) {
+        console.warn('PWA manifest setup skipped:', err);
+      }
+    })();
 
-  installBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    installBtn.style.display = 'none';
-  });
-</script>
+    /* =====================================================================
+       2. WEB AUDIO SOUND EFFECTS (NO EXTERNAL AUDIO FILES REQUIRED)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, type, duration, delay = 0, gainPeak = 0.16, slideTo = null) {
+        if (!enabled) return;
+        const audio = ensureContext();
+        if (!audio) return;
+
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) tone(587.33, 'sine', 0.12, 0, 0.14);
+          return enabled;
+        },
+        click: () => tone(460, 'triangle', 0.08, 0, 0.12, 620),
+        flip: () => tone(380, 'sine', 0.11, 0, 0.14, 590),
+        match: () => {
+          tone(523.25, 'triangle', 0.14, 0, 0.16);
+          tone(659.25, 'triangle', 0.14, 0.09, 0.16);
+          tone(783.99, 'sine', 0.22, 0.18, 0.18);
+        },
+        mismatch: () => {
+          tone(280, 'sawtooth', 0.14, 0, 0.09, 210);
+          tone(210, 'sawtooth', 0.16, 0.11, 0.08, 165);
+        },
+        win: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((n, idx) => {
+            tone(n, 'triangle', 0.24, idx * 0.11, 0.18);
+          });
+        }
+      };
+    })();
+
+    /* =====================================================================
+       3. 3D CARTOON VECTOR ANIMAL ARTWORK (SVG BUILDER)
+       ===================================================================== */
+    function createAnimalSVG(animalKey) {
+      const artwork = {
+        // --- JUNGLE ANIMALS ---
+        tiger: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="tgBody" cx="45%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#ffb74d"/>
+                <stop offset="65%" stop-color="#f57c00"/>
+                <stop offset="100%" stop-color="#c64900"/>
+              </radialGradient>
+            </defs>
+            <!-- Body -->
+            <ellipse cx="60" cy="88" rx="26" ry="22" fill="url(#tgBody)" stroke="#4e2303" stroke-width="3.5"/>
+            <ellipse cx="60" cy="91" rx="16" ry="15" fill="#fff8e1"/>
+            <!-- Tail -->
+            <path d="M84 92 Q106 82 102 62" fill="none" stroke="#ef6c00" stroke-width="8" stroke-linecap="round"/>
+            <path d="M84 92 Q106 82 102 62" fill="none" stroke="#4e2303" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Ears -->
+            <circle cx="34" cy="30" r="12" fill="#f57c00" stroke="#4e2303" stroke-width="3.5"/>
+            <circle cx="34" cy="30" r="6" fill="#ffcc80"/>
+            <circle cx="86" cy="30" r="12" fill="#f57c00" stroke="#4e2303" stroke-width="3.5"/>
+            <circle cx="86" cy="30" r="6" fill="#ffcc80"/>
+            <!-- Head -->
+            <circle cx="60" cy="54" r="31" fill="url(#tgBody)" stroke="#4e2303" stroke-width="3.5"/>
+            <!-- Stripes -->
+            <path d="M54 24 L57 35 L60 23 L63 35 L66 24" fill="none" stroke="#4e2303" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M30 50 L39 53 L30 57" fill="none" stroke="#4e2303" stroke-width="3" stroke-linecap="round"/>
+            <path d="M90 50 L81 53 L90 57" fill="none" stroke="#4e2303" stroke-width="3" stroke-linecap="round"/>
+            <!-- Cheeks & Muzzle -->
+            <ellipse cx="60" cy="65" rx="17" ry="12" fill="#fff8e1"/>
+            <circle cx="38" cy="61" r="5" fill="#ff8a80" opacity="0.65"/>
+            <circle cx="82" cy="61" r="5" fill="#ff8a80" opacity="0.65"/>
+            <!-- Eyes -->
+            <circle cx="47" cy="50" r="8" fill="#ffffff" stroke="#4e2303" stroke-width="2.5"/>
+            <circle cx="48" cy="51" r="4.5" fill="#1b1b1b"/>
+            <circle cx="46.5" cy="49" r="1.8" fill="#ffffff"/>
+            <circle cx="73" cy="50" r="8" fill="#ffffff" stroke="#4e2303" stroke-width="2.5"/>
+            <circle cx="72" cy="51" r="4.5" fill="#1b1b1b"/>
+            <circle cx="70.5" cy="49" r="1.8" fill="#ffffff"/>
+            <!-- Nose & Smile -->
+            <polygon points="55,58 65,58 60,64" fill="#e53935" stroke="#4e2303" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M51 67 Q56 73 60 67 Q64 73 69 67" fill="none" stroke="#4e2303" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Front paws -->
+            <ellipse cx="43" cy="104" rx="9" ry="7" fill="#ffb74d" stroke="#4e2303" stroke-width="3"/>
+            <ellipse cx="77" cy="104" rx="9" ry="7" fill="#ffb74d" stroke="#4e2303" stroke-width="3"/>
+          </svg>`,
+
+        elephant: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="elBody" cx="40%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#cfd8dc"/>
+                <stop offset="65%" stop-color="#90a4ae"/>
+                <stop offset="100%" stop-color="#607d8b"/>
+              </radialGradient>
+            </defs>
+            <!-- Body -->
+            <ellipse cx="60" cy="88" rx="28" ry="22" fill="url(#elBody)" stroke="#37474f" stroke-width="3.5"/>
+            <!-- Big Ears -->
+            <ellipse cx="26" cy="54" rx="18" ry="24" fill="url(#elBody)" stroke="#37474f" stroke-width="3.5"/>
+            <ellipse cx="27" cy="54" rx="11" ry="16" fill="#f48fb1"/>
+            <ellipse cx="94" cy="54" rx="18" ry="24" fill="url(#elBody)" stroke="#37474f" stroke-width="3.5"/>
+            <ellipse cx="93" cy="54" rx="11" ry="16" fill="#f48fb1"/>
+            <!-- Head -->
+            <circle cx="60" cy="52" r="27" fill="url(#elBody)" stroke="#37474f" stroke-width="3.5"/>
+            <!-- Trunk -->
+            <path d="M54 58 Q54 86 73 84 Q81 83 80 75 Q79 70 72 72 Q65 73 65 58 Z"
+                  fill="url(#elBody)" stroke="#37474f" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- Eyes -->
+            <circle cx="48" cy="47" r="7" fill="#ffffff" stroke="#37474f" stroke-width="2.4"/>
+            <circle cx="49" cy="48" r="4" fill="#1b1b1b"/>
+            <circle cx="47.5" cy="46" r="1.6" fill="#ffffff"/>
+            <circle cx="72" cy="47" r="7" fill="#ffffff" stroke="#37474f" stroke-width="2.4"/>
+            <circle cx="71" cy="48" r="4" fill="#1b1b1b"/>
+            <circle cx="69.5" cy="46" r="1.6" fill="#ffffff"/>
+            <!-- Rosy cheeks -->
+            <circle cx="39" cy="57" r="4.5" fill="#f48fb1" opacity="0.7"/>
+            <circle cx="81" cy="57" r="4.5" fill="#f48fb1" opacity="0.7"/>
+            <!-- Feet -->
+            <ellipse cx="41" cy="105" rx="9" ry="6.5" fill="#90a4ae" stroke="#37474f" stroke-width="3"/>
+            <ellipse cx="79" cy="105" rx="9" ry="6.5" fill="#90a4ae" stroke="#37474f" stroke-width="3"/>
+          </svg>`,
+
+        panda: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- Body -->
+            <ellipse cx="60" cy="88" rx="26" ry="22" fill="#ffffff" stroke="#263238" stroke-width="3.5"/>
+            <ellipse cx="36" cy="84" rx="9" ry="12" transform="rotate(20 36 84)" fill="#263238"/>
+            <ellipse cx="84" cy="84" rx="9" ry="12" transform="rotate(-20 84 84)" fill="#263238"/>
+            <!-- Ears -->
+            <circle cx="33" cy="29" r="12" fill="#263238"/>
+            <circle cx="87" cy="29" r="12" fill="#263238"/>
+            <!-- Head -->
+            <circle cx="60" cy="54" r="30" fill="#ffffff" stroke="#263238" stroke-width="3.5"/>
+            <!-- Eye patches -->
+            <ellipse cx="46" cy="51" rx="9" ry="11" transform="rotate(-14 46 51)" fill="#263238"/>
+            <ellipse cx="74" cy="51" rx="9" ry="11" transform="rotate(14 74 51)" fill="#263238"/>
+            <!-- Eyes -->
+            <circle cx="47" cy="50" r="4.2" fill="#ffffff"/>
+            <circle cx="47.5" cy="50.5" r="2.3" fill="#111"/>
+            <circle cx="73" cy="50" r="4.2" fill="#ffffff"/>
+            <circle cx="72.5" cy="50.5" r="2.3" fill="#111"/>
+            <!-- Nose & smile -->
+            <ellipse cx="60" cy="61" rx="5.5" ry="4" fill="#263238"/>
+            <path d="M52 67 Q60 74 68 67" fill="none" stroke="#263238" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Bamboo leaf -->
+            <path d="M72 94 Q95 76 106 84 Q92 98 72 94 Z" fill="#4caf50" stroke="#1b5e20" stroke-width="2.5"/>
+            <!-- Feet -->
+            <ellipse cx="42" cy="105" rx="9.5" ry="6.5" fill="#263238"/>
+            <ellipse cx="78" cy="105" rx="9.5" ry="6.5" fill="#263238"/>
+          </svg>`,
+
+        // --- SAVANNA ANIMALS ---
+        lion: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="lnMane" cx="50%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#e65100"/>
+                <stop offset="100%" stop-color="#8d2f00"/>
+              </radialGradient>
+              <radialGradient id="lnFace" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffe082"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </radialGradient>
+            </defs>
+            <!-- Body -->
+            <ellipse cx="60" cy="91" rx="25" ry="19" fill="url(#lnFace)" stroke="#5c2804" stroke-width="3.5"/>
+            <!-- Mane -->
+            <circle cx="60" cy="54" r="37" fill="url(#lnMane)" stroke="#4a1e02" stroke-width="3.5"/>
+            <!-- Ears -->
+            <circle cx="35" cy="31" r="10" fill="#f59e0b" stroke="#5c2804" stroke-width="3"/>
+            <circle cx="85" cy="31" r="10" fill="#f59e0b" stroke="#5c2804" stroke-width="3"/>
+            <!-- Face -->
+            <circle cx="60" cy="55" r="25" fill="url(#lnFace)" stroke="#5c2804" stroke-width="3"/>
+            <!-- Muzzle -->
+            <ellipse cx="60" cy="64" rx="14" ry="10" fill="#fff8e1"/>
+            <!-- Eyes -->
+            <circle cx="49" cy="50" r="6.8" fill="#ffffff" stroke="#5c2804" stroke-width="2.4"/>
+            <circle cx="50" cy="51" r="3.8" fill="#1b1b1b"/>
+            <circle cx="48.5" cy="49" r="1.5" fill="#ffffff"/>
+            <circle cx="71" cy="50" r="6.8" fill="#ffffff" stroke="#5c2804" stroke-width="2.4"/>
+            <circle cx="70" cy="51" r="3.8" fill="#1b1b1b"/>
+            <circle cx="68.5" cy="49" r="1.5" fill="#ffffff"/>
+            <!-- Nose & smile -->
+            <polygon points="55,58 65,58 60,64" fill="#6d2b06"/>
+            <path d="M52 67 Q60 73 68 67" fill="none" stroke="#5c2804" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Paws -->
+            <ellipse cx="43" cy="105" rx="9" ry="6.5" fill="#fbbf24" stroke="#5c2804" stroke-width="3"/>
+            <ellipse cx="77" cy="105" rx="9" ry="6.5" fill="#fbbf24" stroke="#5c2804" stroke-width="3"/>
+          </svg>`,
+
+        zebra: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- Body -->
+            <ellipse cx="60" cy="88" rx="25" ry="21" fill="#ffffff" stroke="#263238" stroke-width="3.5"/>
+            <path d="M40 78 L50 82 M42 90 L52 92 M78 78 L68 82 M76 90 L66 92" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+            <!-- Mane -->
+            <path d="M54 22 L66 22 L64 34 L56 34 Z" fill="#263238"/>
+            <!-- Ears -->
+            <ellipse cx="36" cy="29" rx="7" ry="13" transform="rotate(-22 36 29)" fill="#ffffff" stroke="#263238" stroke-width="3"/>
+            <ellipse cx="84" cy="29" rx="7" ry="13" transform="rotate(22 84 29)" fill="#ffffff" stroke="#263238" stroke-width="3"/>
+            <!-- Head -->
+            <rect x="33" y="32" width="54" height="46" rx="22" fill="#ffffff" stroke="#263238" stroke-width="3.5"/>
+            <!-- Stripes -->
+            <path d="M35 44 L46 47 M35 56 L46 58 M85 44 L74 47 M85 56 L74 58" stroke="#263238" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- Muzzle -->
+            <ellipse cx="60" cy="66" rx="18" ry="11" fill="#eceff1" stroke="#263238" stroke-width="2.5"/>
+            <circle cx="53" cy="65" r="2.6" fill="#263238"/>
+            <circle cx="67" cy="65" r="2.6" fill="#263238"/>
+            <!-- Eyes -->
+            <circle cx="48" cy="49" r="6.8" fill="#ffffff" stroke="#263238" stroke-width="2.4"/>
+            <circle cx="49" cy="50" r="3.8" fill="#1b1b1b"/>
+            <circle cx="47.5" cy="48" r="1.5" fill="#ffffff"/>
+            <circle cx="72" cy="49" r="6.8" fill="#ffffff" stroke="#263238" stroke-width="2.4"/>
+            <circle cx="71" cy="50" r="3.8" fill="#1b1b1b"/>
+            <circle cx="69.5" cy="48" r="1.5" fill="#ffffff"/>
+            <path d="M53 71 Q60 76 67 71" fill="none" stroke="#263238" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`,
+
+        giraffe: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gfGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffd54f"/>
+                <stop offset="100%" stop-color="#f57c00"/>
+              </linearGradient>
+            </defs>
+            <!-- Body -->
+            <ellipse cx="60" cy="92" rx="26" ry="18" fill="url(#gfGrad)" stroke="#5d2906" stroke-width="3.5"/>
+            <!-- Neck -->
+            <rect x="47" y="46" width="26" height="42" rx="12" fill="url(#gfGrad)" stroke="#5d2906" stroke-width="3.5"/>
+            <!-- Ossicones (horns) -->
+            <line x1="46" y1="24" x2="43" y2="14" stroke="#5d2906" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="43" cy="13" r="5" fill="#b45309" stroke="#5d2906" stroke-width="2.5"/>
+            <line x1="74" y1="24" x2="77" y2="14" stroke="#5d2906" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="77" cy="13" r="5" fill="#b45309" stroke="#5d2906" stroke-width="2.5"/>
+            <!-- Ears -->
+            <ellipse cx="32" cy="34" rx="9" ry="5.5" transform="rotate(-20 32 34)" fill="#ffca28" stroke="#5d2906" stroke-width="2.8"/>
+            <ellipse cx="88" cy="34" rx="9" ry="5.5" transform="rotate(20 88 34)" fill="#ffca28" stroke="#5d2906" stroke-width="2.8"/>
+            <!-- Head -->
+            <ellipse cx="60" cy="38" rx="24" ry="20" fill="url(#gfGrad)" stroke="#5d2906" stroke-width="3.5"/>
+            <!-- Spots -->
+            <circle cx="55" cy="57" r="5" fill="#a04000"/>
+            <circle cx="65" cy="70" r="5.5" fill="#a04000"/>
+            <circle cx="52" cy="88" r="6" fill="#a04000"/>
+            <circle cx="69" cy="91" r="5.5" fill="#a04000"/>
+            <!-- Eyes & Smile -->
+            <circle cx="49" cy="35" r="6.2" fill="#ffffff" stroke="#5d2906" stroke-width="2.2"/>
+            <circle cx="50" cy="36" r="3.5" fill="#1b1b1b"/>
+            <circle cx="48.5" cy="34" r="1.4" fill="#ffffff"/>
+            <circle cx="71" cy="35" r="6.2" fill="#ffffff" stroke="#5d2906" stroke-width="2.2"/>
+            <circle cx="70" cy="36" r="3.5" fill="#1b1b1b"/>
+            <circle cx="68.5" cy="34" r="1.4" fill="#ffffff"/>
+            <circle cx="55" cy="45" r="2.2" fill="#5d2906"/>
+            <circle cx="65" cy="45" r="2.2" fill="#5d2906"/>
+            <path d="M53 50 Q60 55 67 50" fill="none" stroke="#5d2906" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+
+        hippo: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="hpGrad" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#b39ddb"/>
+                <stop offset="70%" stop-color="#7e57c2"/>
+                <stop offset="100%" stop-color="#512da8"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="90" rx="28" ry="20" fill="url(#hpGrad)" stroke="#311b92" stroke-width="3.5"/>
+            <circle cx="38" cy="28" r="8" fill="#7e57c2" stroke="#311b92" stroke-width="3"/>
+            <circle cx="82" cy="28" r="8" fill="#7e57c2" stroke="#311b92" stroke-width="3"/>
+            <circle cx="60" cy="48" r="25" fill="url(#hpGrad)" stroke="#311b92" stroke-width="3.5"/>
+            <!-- Big snout -->
+            <ellipse cx="60" cy="68" rx="28" ry="17" fill="#9575cd" stroke="#311b92" stroke-width="3.5"/>
+            <circle cx="49" cy="63" r="3.6" fill="#311b92"/>
+            <circle cx="71" cy="63" r="3.6" fill="#311b92"/>
+            <path d="M50 74 Q60 80 70 74" fill="none" stroke="#311b92" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Eyes -->
+            <circle cx="48" cy="44" r="6.5" fill="#ffffff" stroke="#311b92" stroke-width="2.4"/>
+            <circle cx="49" cy="45" r="3.6" fill="#111"/>
+            <circle cx="47.5" cy="43" r="1.4" fill="#fff"/>
+            <circle cx="72" cy="44" r="6.5" fill="#ffffff" stroke="#311b92" stroke-width="2.4"/>
+            <circle cx="71" cy="45" r="3.6" fill="#111"/>
+            <circle cx="69.5" cy="43" r="1.4" fill="#fff"/>
+          </svg>`,
+
+        // --- OCEAN ANIMALS ---
+        clownfish: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="cfGrad" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ff9e40"/>
+                <stop offset="70%" stop-color="#ff5722"/>
+                <stop offset="100%" stop-color="#bf360c"/>
+              </radialGradient>
+            </defs>
+            <!-- Tail -->
+            <polygon points="88,60 110,42 106,60 110,78" fill="#ff7043" stroke="#4e1a06" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- Top fin -->
+            <path d="M42 36 Q60 18 78 38" fill="#ff7043" stroke="#4e1a06" stroke-width="3.2"/>
+            <!-- Body -->
+            <ellipse cx="56" cy="60" rx="34" ry="26" fill="url(#cfGrad)" stroke="#4e1a06" stroke-width="3.5"/>
+            <!-- White stripes -->
+            <path d="M44 36 Q49 60 44 84 L53 84 Q58 60 53 36 Z" fill="#ffffff" stroke="#4e1a06" stroke-width="2.4"/>
+            <path d="M70 40 Q74 60 70 80 L77 78 Q81 60 77 42 Z" fill="#ffffff" stroke="#4e1a06" stroke-width="2.4"/>
+            <!-- Eye -->
+            <circle cx="34" cy="54" r="7.5" fill="#ffffff" stroke="#4e1a06" stroke-width="2.5"/>
+            <circle cx="33" cy="54" r="4.2" fill="#111"/>
+            <circle cx="31.5" cy="52" r="1.6" fill="#fff"/>
+            <!-- Smile -->
+            <path d="M24 66 Q31 72 38 66" fill="none" stroke="#4e1a06" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`,
+
+        octopus: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ocGrad" cx="45%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#ff80ab"/>
+                <stop offset="65%" stop-color="#ec407a"/>
+                <stop offset="100%" stop-color="#ad1457"/>
+              </radialGradient>
+            </defs>
+            <!-- Tentacles -->
+            <path d="M32 74 Q18 92 28 104 Q36 108 38 92" fill="url(#ocGrad)" stroke="#560027" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M46 78 Q40 100 48 106 Q56 108 54 90" fill="url(#ocGrad)" stroke="#560027" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M74 78 Q80 100 72 106 Q64 108 66 90" fill="url(#ocGrad)" stroke="#560027" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M88 74 Q102 92 92 104 Q84 108 82 92" fill="url(#ocGrad)" stroke="#560027" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Bulbous Head -->
+            <ellipse cx="60" cy="54" rx="33" ry="32" fill="url(#ocGrad)" stroke="#560027" stroke-width="3.5"/>
+            <!-- Eyes -->
+            <circle cx="47" cy="54" r="7.8" fill="#ffffff" stroke="#560027" stroke-width="2.5"/>
+            <circle cx="48" cy="55" r="4.3" fill="#111"/>
+            <circle cx="46.5" cy="53" r="1.6" fill="#fff"/>
+            <circle cx="73" cy="54" r="7.8" fill="#ffffff" stroke="#560027" stroke-width="2.5"/>
+            <circle cx="72" cy="55" r="4.3" fill="#111"/>
+            <circle cx="70.5" cy="53" r="1.6" fill="#fff"/>
+            <!-- Smile -->
+            <path d="M52 67 Q60 73 68 67" fill="none" stroke="#560027" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`,
+
+        starfish: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="sfGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffe082"/>
+                <stop offset="65%" stop-color="#ff9800"/>
+                <stop offset="100%" stop-color="#e65100"/>
+              </radialGradient>
+            </defs>
+            <polygon points="60,14 73,42 104,45 80,66 87,97 60,81 33,97 40,66 16,45 47,42"
+                     fill="url(#sfGrad)" stroke="#5d2600" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="51" cy="54" r="6" fill="#ffffff" stroke="#5d2600" stroke-width="2.2"/>
+            <circle cx="52" cy="55" r="3.3" fill="#111"/>
+            <circle cx="69" cy="54" r="6" fill="#ffffff" stroke="#5d2600" stroke-width="2.2"/>
+            <circle cx="68" cy="55" r="3.3" fill="#111"/>
+            <path d="M53 65 Q60 71 67 65" fill="none" stroke="#5d2600" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`,
+
+        dolphin: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dlGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#81d4fa"/>
+                <stop offset="60%" stop-color="#0288d1"/>
+                <stop offset="100%" stop-color="#01579b"/>
+              </linearGradient>
+            </defs>
+            <!-- Tail -->
+            <path d="M84 78 Q104 68 106 54 Q96 62 90 68 Q98 76 104 86 Q90 84 82 78 Z"
+                  fill="#0288d1" stroke="#002f6c" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Dorsal fin -->
+            <path d="M56 32 Q66 14 74 36 Z" fill="#0288d1" stroke="#002f6c" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Body -->
+            <path d="M22 66 Q30 34 62 34 Q88 34 90 66 Q88 88 60 88 Q34 88 22 66 Z"
+                  fill="url(#dlGrad)" stroke="#002f6c" stroke-width="3.5"/>
+            <!-- Belly -->
+            <path d="M28 70 Q46 86 84 76 Q74 88 54 88 Q36 86 28 70 Z" fill="#e1f5fe"/>
+            <!-- Eye & Smile -->
+            <circle cx="42" cy="55" r="6.5" fill="#ffffff" stroke="#002f6c" stroke-width="2.3"/>
+            <circle cx="41" cy="56" r="3.6" fill="#111"/>
+            <circle cx="39.5" cy="54" r="1.4" fill="#fff"/>
+            <path d="M25 66 Q35 72 45 66" fill="none" stroke="#002f6c" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`,
+
+        turtle: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ttShell" cx="45%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#66bb6a"/>
+                <stop offset="70%" stop-color="#2e7d32"/>
+                <stop offset="100%" stop-color="#1b5e20"/>
+              </radialGradient>
+            </defs>
+            <!-- Flippers -->
+            <ellipse cx="26" cy="76" rx="14" ry="7" transform="rotate(-28 26 76)" fill="#81c784" stroke="#1b5e20" stroke-width="3"/>
+            <ellipse cx="94" cy="76" rx="14" ry="7" transform="rotate(28 94 76)" fill="#81c784" stroke="#1b5e20" stroke-width="3"/>
+            <ellipse cx="38" cy="96" rx="10" ry="6" transform="rotate(-15 38 96)" fill="#81c784" stroke="#1b5e20" stroke-width="3"/>
+            <ellipse cx="82" cy="96" rx="10" ry="6" transform="rotate(15 82 96)" fill="#81c784" stroke="#1b5e20" stroke-width="3"/>
+            <!-- Shell -->
+            <path d="M26 84 A34 32 0 0 1 94 84 Z" fill="url(#ttShell)" stroke="#1b5e20" stroke-width="3.5"/>
+            <polygon points="60,56 48,70 53,84 67,84 72,70" fill="#a5d6a7" stroke="#1b5e20" stroke-width="2.2"/>
+            <!-- Head -->
+            <circle cx="60" cy="40" r="18" fill="#81c784" stroke="#1b5e20" stroke-width="3.2"/>
+            <circle cx="52" cy="38" r="5.5" fill="#ffffff" stroke="#1b5e20" stroke-width="2"/>
+            <circle cx="53" cy="39" r="3" fill="#111"/>
+            <circle cx="68" cy="38" r="5.5" fill="#ffffff" stroke="#1b5e20" stroke-width="2"/>
+            <circle cx="67" cy="39" r="3" fill="#111"/>
+            <path d="M54 47 Q60 52 66 47" fill="none" stroke="#1b5e20" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+
+        crab: `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="cbGrad" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ff6e40"/>
+                <stop offset="70%" stop-color="#e53935"/>
+                <stop offset="100%" stop-color="#8e0000"/>
+              </radialGradient>
+            </defs>
+            <!-- Claws -->
+            <circle cx="24" cy="42" r="14" fill="url(#cbGrad)" stroke="#4a0000" stroke-width="3.2"/>
+            <polygon points="26,42 38,36 38,48" fill="#ffd54f"/>
+            <circle cx="96" cy="42" r="14" fill="url(#cbGrad)" stroke="#4a0000" stroke-width="3.2"/>
+            <polygon points="94,42 82,36 82,48" fill="#ffd54f"/>
+            <!-- Legs -->
+            <path d="M30 74 L14 84 M32 84 L18 96 M90 74 L106 84 M88 84 L102 96" stroke="#c62828" stroke-width="4" stroke-linecap="round"/>
+            <!-- Body -->
+            <ellipse cx="60" cy="72" rx="32" ry="22" fill="url(#cbGrad)" stroke="#4a0000" stroke-width="3.5"/>
+            <!-- Eyes -->
+            <circle cx="48" cy="54" r="6.5" fill="#ffffff" stroke="#4a0000" stroke-width="2.4"/>
+            <circle cx="49" cy="55" r="3.6" fill="#111"/>
+            <circle cx="72" cy="54" r="6.5" fill="#ffffff" stroke="#4a0000" stroke-width="2.4"/>
+            <circle cx="71" cy="55" r="3.6" fill="#111"/>
+            <path d="M51 77 Q60 84 69 77" fill="none" stroke="#4a0000" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+      };
+
+      return artwork[animalKey] || artwork.tiger;
+    }
+
+    /* =====================================================================
+       4. THEMED TROPHY SVG FOR END OF EACH WORLD
+       ===================================================================== */
+    function createThemedTrophySVG(worldKey) {
+      const topEmblem = {
+        jungle: `
+          <!-- Banana & tropical leaves crowning the Jungle Cup -->
+          <path d="M48 44 Q60 10 88 26 Q72 44 48 44 Z" fill="#ffe033" stroke="#5d2906" stroke-width="3"/>
+          <path d="M34 46 Q24 26 44 26 Q48 36 42 46 Z" fill="#43a047" stroke="#1b5e20" stroke-width="2.5"/>
+          <path d="M86 46 Q96 26 76 26 Q72 36 78 46 Z" fill="#43a047" stroke="#1b5e20" stroke-width="2.5"/>
+        `,
+        savanna: `
+          <!-- Golden Sun rays & paw medallion crowning the Savanna Trophy -->
+          <g transform="translate(80, 56)">
+            <circle cx="0" cy="0" r="24" fill="#ffca28" stroke="#6d3204" stroke-width="3.5"/>
+            <circle cx="0" cy="0" r="17" fill="#ffd54f" stroke="#b26a00" stroke-width="2"/>
+            <circle cx="0" cy="3" r="6" fill="#8d4908"/>
+            <circle cx="-6" cy="-4" r="2.8" fill="#8d4908"/>
+            <circle cx="0" cy="-6" r="2.8" fill="#8d4908"/>
+            <circle cx="6" cy="-4" r="2.8" fill="#8d4908"/>
+          </g>
+        `,
+        ocean: `
+          <!-- Starfish & seashell crowning the Ocean Cup -->
+          <polygon points="80,14 85,25 97,26 88,34 91,46 80,40 69,46 72,34 63,26 75,25"
+                   fill="#ff7043" stroke="#5d2600" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M62 46 Q80 28 98 46 Z" fill="#ffe0b2" stroke="#8d4e2a" stroke-width="2.5"/>
+        `
+      };
+
+      const cupBody = worldKey === 'savanna'
+        ? ''
+        : `
+          <!-- Cup Handles -->
+          <path d="M52 54 C32 54 32 82 54 84" fill="none" stroke="#f5b014" stroke-width="7" stroke-linecap="round"/>
+          <path d="M52 54 C32 54 32 82 54 84" fill="none" stroke="#5d2906" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M108 54 C128 54 128 82 106 84" fill="none" stroke="#f5b014" stroke-width="7" stroke-linecap="round"/>
+          <path d="M108 54 C128 54 128 82 106 84" fill="none" stroke="#5d2906" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Golden Cup Bowl -->
+          <path d="M50 44 H110 L102 88 Q80 100 58 88 Z" fill="url(#goldCupGrad)" stroke="#5d2906" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- Pedestal & Base -->
+          <rect x="73" y="94" width="14" height="14" fill="#eab308" stroke="#5d2906" stroke-width="3"/>
+          <rect x="54" y="108" width="52" height="12" rx="5" fill="#d97706" stroke="#5d2906" stroke-width="3"/>
+        `;
+
+      return `
+        <svg viewBox="0 0 160 135" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldCupGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff59d"/>
+              <stop offset="45%" stop-color="#ffca28"/>
+              <stop offset="100%" stop-color="#c67c00"/>
+            </linearGradient>
+          </defs>
+          ${cupBody}
+          ${topEmblem[worldKey] || topEmblem.jungle}
+        </svg>
+      `;
+    }
+
+    /* =====================================================================
+       5. WORLDS CONFIGURATION (ESCALATING DIFFICULTY & MATCHING ANIMALS)
+       ===================================================================== */
+    const WORLDS = {
+      jungle: {
+        key: 'jungle',
+        title: '1. Μαγική Ζούγκλα',
+        difficulty: 'Εύκολη',
+        gridClass: 'grid-easy',
+        rewardText: 'Κέρδισες το Κύπελλο της Ζούγκλας!',
+        animals: [
+          { id: 'tiger', label: 'Τιγράκι' },
+          { id: 'elephant', label: 'Ελεφαντάκι' },
+          { id: 'panda', label: 'Πάντα' }
+        ]
+      },
+      savanna: {
+        key: 'savanna',
+        title: '2. Χρυσή Σαβάνα',
+        difficulty: 'Μέτρια',
+        gridClass: 'grid-medium',
+        rewardText: 'Κέρδισες το Κύπελλο της Σαβάνας!',
+        animals: [
+          { id: 'lion', label: 'Λιονταράκι' },
+          { id: 'zebra', label: 'Ζέβρα' },
+          { id: 'giraffe', label: 'Καμηλοπάρδαλη' },
+          { id: 'hippo', label: 'Ιπποπόταμος' }
+        ]
+      },
+      ocean: {
+        key: 'ocean',
+        title: '3. Μαγικός Βυθός',
+        difficulty: 'Δύσκολη',
+        gridClass: 'grid-hard',
+        rewardText: 'Κέρδισες το Κύπελλο του Βυθού!',
+        animals: [
+          { id: 'clownfish', label: 'Ψαράκι' },
+          { id: 'octopus', label: 'Χταποδάκι' },
+          { id: 'starfish', label: 'Αστερίας' },
+          { id: 'dolphin', label: 'Δελφίνι' },
+          { id: 'turtle', label: 'Χελωνάκι' },
+          { id: 'crab', label: 'Καβουράκι' }
+        ]
+      }
+    };
+
+    const WORLD_ORDER = ['jungle', 'savanna', 'ocean'];
+
+    /* =====================================================================
+       6. RICH ILLUSTRATED BACKGROUND & SCENERY CANVAS
+       ===================================================================== */
+    const SceneRenderer = (() => {
+      const canvas = document.getElementById('scene-canvas');
+      const ctx = canvas.getContext('2d');
+      let currentMode = 'home'; // 'home' | 'jungle' | 'savanna' | 'ocean'
+      let animFrame = null;
+      let tick = 0;
+
+      function resize() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = parent.clientWidth;
+        const h = parent.clientHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawFlower(x, y, size, color1, color2) {
+        ctx.save();
+        ctx.translate(x, y);
+        for (let i = 0; i < 5; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI * 2) / 5);
+          ctx.fillStyle = color1;
+          ctx.beginPath();
+          ctx.ellipse(0, -size * 0.55, size * 0.34, size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = color2;
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawJungle(w, h) {
+        // Sky & lush tropical canopy backdrop
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#4fc3f7');
+        sky.addColorStop(0.38, '#81c784');
+        sky.addColorStop(0.74, '#2e7d32');
+        sky.addColorStop(1, '#1b5e20');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sunbeams through canopy
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const bx = w * (0.25 + i * 0.25);
+          const ray = ctx.createLinearGradient(bx, 0, bx + 45, h * 0.75);
+          ray.addColorStop(0, 'rgba(255, 249, 196, 0.28)');
+          ray.addColorStop(1, 'rgba(255, 249, 196, 0)');
+          ctx.fillStyle = ray;
+          ctx.beginPath();
+          ctx.moveTo(bx - 18, 0);
+          ctx.lineTo(bx + 24, 0);
+          ctx.lineTo(bx + 85, h * 0.75);
+          ctx.lineTo(bx + 12, h * 0.75);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Waterfall & rocky cliff on left background
+        const wfX = w * 0.08;
+        const wfY = h * 0.25;
+        const wfW = w * 0.22;
+        const wfH = h * 0.34;
+        ctx.fillStyle = '#5d6d7e';
+        ctx.beginPath();
+        ctx.roundRect(wfX - 10, wfY - 12, wfW + 20, wfH + 20, 18);
+        ctx.fill();
+
+        const waterGrad = ctx.createLinearGradient(0, wfY, 0, wfY + wfH);
+        waterGrad.addColorStop(0, '#e1f5fe');
+        waterGrad.addColorStop(0.5, '#4fc3f7');
+        waterGrad.addColorStop(1, '#0288d1');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(wfX, wfY, wfW, wfH);
+
+        // Animated waterfall foam streaks
+        ctx.strokeStyle = 'rgba(255,255,255,0.78)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 6; i++) {
+          const sx = wfX + (i + 0.5) * (wfW / 6);
+          const offset = ((tick * 3 + i * 19) % 28);
+          ctx.beginPath();
+          ctx.moveTo(sx, wfY + offset);
+          ctx.lineTo(sx, wfY + wfH - 6);
+          ctx.stroke();
+        }
+
+        // Playful cartoon monkey silhouette/emblem on left & colorful parrot on right
+        ctx.save();
+        ctx.font = `${Math.max(30, Math.min(48, w * 0.075))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const bob = Math.sin(tick * 0.06) * 4;
+        ctx.fillText('🐒', w * 0.12, h * 0.44 + bob);
+        ctx.fillText('🦜', w * 0.89, h * 0.34 - bob);
+        ctx.restore();
+
+        // Lush jungle floor
+        ctx.fillStyle = '#2e7d32';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.96, w * 0.72, h * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tropical leaves framing edges
+        ctx.fillStyle = '#388e3c';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.05, h * 0.2, 62, 22, 0.5, 0, Math.PI * 2);
+        ctx.ellipse(w * 0.95, h * 0.18, 66, 24, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hibiscus flowers in bottom corners
+        drawFlower(w * 0.12, h * 0.85, 22, '#ff4081', '#ffeb3b');
+        drawFlower(w * 0.88, h * 0.85, 22, '#e040fb', '#ffeb3b');
+      }
+
+      function drawSavanna(w, h) {
+        // Golden sunset gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#ff8a65');
+        grad.addColorStop(0.32, '#ffb74d');
+        grad.addColorStop(0.62, '#ffe082');
+        grad.addColorStop(1, '#d87a16');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Setting sun
+        const sunX = w * 0.72;
+        const sunY = h * 0.27;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 95);
+        sunGlow.addColorStop(0, '#fffde7');
+        sunGlow.addColorStop(0.45, 'rgba(255, 235, 59, 0.7)');
+        sunGlow.addColorStop(1, 'rgba(255, 152, 0, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff9c4';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant mesa hills
+        ctx.fillStyle = '#c67c3a';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.54);
+        ctx.lineTo(w * 0.28, h * 0.44);
+        ctx.lineTo(w * 0.55, h * 0.52);
+        ctx.lineTo(w * 0.85, h * 0.41);
+        ctx.lineTo(w, h * 0.49);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Acacia tree silhouette on left
+        ctx.strokeStyle = '#5d2e0c';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.14, h * 0.62);
+        ctx.lineTo(w * 0.16, h * 0.36);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8d6e17';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.16, h * 0.34, 54, 15, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Savanna companions (lion on left rock, giraffe on right)
+        ctx.save();
+        ctx.font = `${Math.max(30, Math.min(48, w * 0.075))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const sway = Math.sin(tick * 0.05) * 3;
+        ctx.fillText('🦁', w * 0.11, h * 0.68 + sway);
+        ctx.fillText('🦒', w * 0.89, h * 0.44 - sway);
+        ctx.restore();
+
+        // Golden savanna grass ground
+        const groundGrad = ctx.createLinearGradient(0, h * 0.56, 0, h);
+        groundGrad.addColorStop(0, '#fbc02d');
+        groundGrad.addColorStop(1, '#b26a00');
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, h * 0.56, w, h * 0.44);
+      }
+
+      function drawOcean(w, h) {
+        // Deep underwater blue gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#4fc3f7');
+        grad.addColorStop(0.45, '#0288d1');
+        grad.addColorStop(1, '#01579b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sunbeams from surface
+        ctx.save();
+        for (let i = 0; i < 4; i++) {
+          const bx = w * (0.18 + i * 0.22);
+          const beam = ctx.createLinearGradient(bx, 0, bx + 40, h * 0.72);
+          beam.addColorStop(0, 'rgba(225, 245, 254, 0.34)');
+          beam.addColorStop(1, 'rgba(225, 245, 254, 0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(bx - 16, 0);
+          ctx.lineTo(bx + 26, 0);
+          ctx.lineTo(bx + 85, h * 0.72);
+          ctx.lineTo(bx + 5, h * 0.72);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Ocean friends (dolphin on left, sea turtle on right)
+        ctx.save();
+        ctx.font = `${Math.max(30, Math.min(46, w * 0.072))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const floatY = Math.sin(tick * 0.055) * 5;
+        ctx.fillText('🐬', w * 0.11, h * 0.52 + floatY);
+        ctx.fillText('🐢', w * 0.89, h * 0.42 - floatY);
+        ctx.restore();
+
+        // Sandy ocean floor
+        const sandGrad = ctx.createLinearGradient(0, h * 0.78, 0, h);
+        sandGrad.addColorStop(0, '#ffe082');
+        sandGrad.addColorStop(1, '#d7a84e');
+        ctx.fillStyle = sandGrad;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.94, w * 0.75, h * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Coral clusters
+        const coralColors = ['#ff7043', '#ab47bc', '#ffca28', '#ec407a'];
+        for (let i = 0; i < 5; i++) {
+          const cx = w * (0.12 + i * 0.19);
+          const cy = h * 0.84;
+          ctx.fillStyle = coralColors[i % coralColors.length];
+          ctx.beginPath();
+          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+          ctx.arc(cx + 12, cy - 8, 12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Rising bubbles
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 2;
+        for (let b = 0; b < 10; b++) {
+          const bx = w * (0.1 + ((b * 0.09 + Math.sin(tick * 0.02 + b) * 0.02) % 0.85));
+          const by = h - (((tick * 1.4 + b * 75) % (h * 0.82)) + h * 0.08);
+          const br = 4 + (b % 4) * 2.5;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      function render() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const w = parent.clientWidth;
+        const h = parent.clientHeight;
+        tick += 1;
+
+        if (currentMode === 'jungle') {
+          drawJungle(w, h);
+        } else if (currentMode === 'savanna') {
+          drawSavanna(w, h);
+        } else if (currentMode === 'ocean') {
+          drawOcean(w, h);
+        } else {
+          // Home screen vibrant 3-world blend
+          const third = w / 3;
+          drawJungle(third, h);
+          ctx.save();
+          ctx.translate(third, 0);
+          drawSavanna(third, h);
+          ctx.restore();
+          ctx.save();
+          ctx.translate(third * 2, 0);
+          drawOcean(third, h);
+          ctx.restore();
+
+          ctx.fillStyle = 'rgba(12, 24, 16, 0.34)';
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        animFrame = requestAnimationFrame(render);
+      }
+
+      return {
+        setMode: (mode) => {
+          currentMode = mode;
+        },
+        start: () => {
+          resize();
+          if (!animFrame) render();
+        },
+        handleResize: resize
+      };
+    })();
+
+    /* =====================================================================
+       7. FIREWORKS CELEBRATION CANVAS
+       ===================================================================== */
+    const Fireworks = (() => {
+      const canvas = document.getElementById('fireworks-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let timer = 0;
+      let frameId = null;
+
+      function resize() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(parent.clientWidth * dpr);
+        canvas.height = Math.floor(parent.clientHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnBurst() {
+        const w = canvas.parentElement ? canvas.parentElement.clientWidth : 400;
+        const h = canvas.parentElement ? canvas.parentElement.clientHeight : 600;
+        const cx = w * (0.18 + Math.random() * 0.64);
+        const cy = h * (0.16 + Math.random() * 0.36);
+        const palette = ['#ffeb3b', '#ff5252', '#40c4ff', '#69f0ae', '#ff80ab', '#ffab40'];
+        const color = palette[Math.floor(Math.random() * palette.length)];
+
+        for (let i = 0; i < 34; i++) {
+          const angle = (Math.PI * 2 * i) / 34;
+          const speed = 1.6 + Math.random() * 3.8;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            radius: 2.5 + Math.random() * 2.5,
+            color
+          });
+        }
+      }
+
+      function step() {
+        const w = canvas.parentElement ? canvas.parentElement.clientWidth : 400;
+        const h = canvas.parentElement ? canvas.parentElement.clientHeight : 600;
+        ctx.clearRect(0, 0, w, h);
+
+        if (timer % 24 === 0) spawnBurst();
+        timer += 1;
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.alpha -= 0.015;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        frameId = requestAnimationFrame(step);
+      }
+
+      return {
+        start: () => {
+          resize();
+          particles = [];
+          timer = 0;
+          spawnBurst();
+          if (frameId) cancelAnimationFrame(frameId);
+          step();
+        },
+        stop: () => {
+          if (frameId) {
+            cancelAnimationFrame(frameId);
+            frameId = null;
+          }
+          particles = [];
+        },
+        handleResize: resize
+      };
+    })();
+
+    /* =====================================================================
+       8. MEMORY GAME STATE & INTERACTIONS
+       ===================================================================== */
+    const GameState = {
+      activeWorldKey: 'jungle',
+      flipped: [],
+      matchedCount: 0,
+      locked: false
+    };
+
+    const els = {
+      homeBtn: document.getElementById('home-btn'),
+      soundBtn: document.getElementById('sound-btn'),
+      soundOnIcon: document.getElementById('sound-icon-on'),
+      soundOffIcon: document.getElementById('sound-icon-off'),
+      worldTitlePlank: document.getElementById('world-title-plank'),
+      difficultyBadge: document.getElementById('difficulty-badge'),
+      promptText: document.getElementById('prompt-text'),
+      levelControlsBar: document.getElementById('level-controls-bar'),
+      shuffleReplayBtn: document.getElementById('shuffle-replay-btn'),
+      homeScreen: document.getElementById('home-screen'),
+      gameBoardArea: document.getElementById('game-board-area'),
+      cardsGrid: document.getElementById('cards-grid'),
+      bottomFooter: document.getElementById('bottom-footer'),
+      victoryOverlay: document.getElementById('victory-overlay'),
+      trophyStage: document.getElementById('trophy-stage'),
+      rewardTitleText: document.getElementById('reward-title-text'),
+      nextLevelBtn: document.getElementById('next-level-btn'),
+      installPwaBtn: document.getElementById('install-pwa-btn')
+    };
+
+    function shuffleArray(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function updateWorldSwitcherHighlight(worldKey) {
+      document.querySelectorAll('.world-pill-btn').forEach((pill) => {
+        pill.classList.toggle('active', pill.dataset.switchWorld === worldKey);
+      });
+    }
+
+    function showHomeScreen() {
+      SoundFX.click();
+      Fireworks.stop();
+      SceneRenderer.setMode('home');
+
+      els.worldTitlePlank.textContent = 'Τρεις Μαγικοί Κόσμοι';
+      els.difficultyBadge.classList.add('hidden');
+      els.promptText.classList.add('hidden');
+      els.levelControlsBar.classList.add('hidden');
+      els.homeScreen.classList.remove('hidden');
+      els.gameBoardArea.classList.add('hidden');
+      els.bottomFooter.classList.add('hidden');
+      els.victoryOverlay.classList.add('hidden');
+    }
+
+    function startWorldLevel(worldKey) {
+      const world = WORLDS[worldKey] || WORLDS.jungle;
+      GameState.activeWorldKey = world.key;
+      GameState.flipped = [];
+      GameState.matchedCount = 0;
+      GameState.locked = false;
+
+      Fireworks.stop();
+      SceneRenderer.setMode(world.key);
+      updateWorldSwitcherHighlight(world.key);
+
+      els.worldTitlePlank.textContent = world.title;
+      els.difficultyBadge.textContent = world.difficulty;
+      els.difficultyBadge.classList.remove('hidden');
+      els.promptText.classList.remove('hidden');
+      els.levelControlsBar.classList.remove('hidden');
+
+      els.homeScreen.classList.add('hidden');
+      els.victoryOverlay.classList.add('hidden');
+      els.gameBoardArea.classList.remove('hidden');
+      els.bottomFooter.classList.remove('hidden');
+
+      // Build paired deck matching the selected world's animals
+      const pairedDeck = shuffleArray([...world.animals, ...world.animals]);
+      els.cardsGrid.className = `cards-grid ${world.gridClass}`;
+      els.cardsGrid.innerHTML = '';
+
+      pairedDeck.forEach((animal, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `memory-card ${world.key === 'ocean' ? 'grid-hard-item' : ''}`;
+        card.dataset.animalId = animal.id;
+        card.dataset.index = String(index);
+        card.setAttribute('aria-label', `Κάρτα ${index + 1}`);
+
+        card.innerHTML = `
+          <div class="card-rotator">
+            <div class="card-face card-back">
+              <div class="card-back-inner">
+                <svg viewBox="0 0 64 64" width="62%" height="62%">
+                  <circle cx="32" cy="36" r="13" fill="#fff8dc" stroke="#8a4b00" stroke-width="3"/>
+                  <ellipse cx="18" cy="21" rx="6" ry="9" transform="rotate(-18 18 21)" fill="#fff8dc" stroke="#8a4b00" stroke-width="2.5"/>
+                  <ellipse cx="32" cy="16" rx="6" ry="9" fill="#fff8dc" stroke="#8a4b00" stroke-width="2.5"/>
+                  <ellipse cx="46" cy="21" rx="6" ry="9" transform="rotate(18 46 21)" fill="#fff8dc" stroke="#8a4b00" stroke-width="2.5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="card-face card-front">
+              ${createAnimalSVG(animal.id)}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => handleCardFlip(card));
+        els.cardsGrid.appendChild(card);
+      });
+    }
+
+    function handleCardFlip(card) {
+      if (
+        GameState.locked ||
+        card.classList.contains('flipped') ||
+        card.classList.contains('matched')
+      ) {
+        return;
+      }
+
+      SoundFX.flip();
+      card.classList.add('flipped');
+      GameState.flipped.push(card);
+
+      if (GameState.flipped.length === 2) {
+        evaluatePair();
+      }
+    }
+
+    function evaluatePair() {
+      GameState.locked = true;
+      const [first, second] = GameState.flipped;
+      const isMatch = first.dataset.animalId === second.dataset.animalId;
+      const totalPairs = WORLDS[GameState.activeWorldKey].animals.length;
+
+      if (isMatch) {
+        SoundFX.match();
+        first.classList.add('matched');
+        second.classList.add('matched');
+        GameState.flipped = [];
+        GameState.locked = false;
+        GameState.matchedCount += 1;
+
+        if (GameState.matchedCount === totalPairs) {
+          setTimeout(showLevelVictory, 550);
+        }
+      } else {
+        SoundFX.mismatch();
+        first.classList.add('mismatch');
+        second.classList.add('mismatch');
+        setTimeout(() => {
+          first.classList.remove('flipped', 'mismatch');
+          second.classList.remove('flipped', 'mismatch');
+          GameState.flipped = [];
+          GameState.locked = false;
+        }, 820);
+      }
+    }
+
+    function showLevelVictory() {
+      const world = WORLDS[GameState.activeWorldKey];
+      SoundFX.win();
+      els.trophyStage.innerHTML = createThemedTrophySVG(world.key);
+      els.rewardTitleText.textContent = world.rewardText;
+      els.victoryOverlay.classList.remove('hidden');
+      Fireworks.start();
+    }
+
+    function advanceToNextWorld() {
+      SoundFX.click();
+      const currentPos = WORLD_ORDER.indexOf(GameState.activeWorldKey);
+      const nextKey = WORLD_ORDER[(currentPos + 1) % WORLD_ORDER.length];
+      startWorldLevel(nextKey);
+    }
+
+    function reshuffleCurrentLevel() {
+      SoundFX.flip();
+      startWorldLevel(GameState.activeWorldKey);
+    }
+
+    /* =====================================================================
+       9. EVENT LISTENERS & PWA INSTALL PROMPT
+       ===================================================================== */
+    els.homeBtn.addEventListener('click', showHomeScreen);
+
+    els.shuffleReplayBtn.addEventListener('click', reshuffleCurrentLevel);
+
+    document.querySelectorAll('.world-pill-btn').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        SoundFX.click();
+        startWorldLevel(pill.dataset.switchWorld);
+      });
+    });
+
+    els.soundBtn.addEventListener('click', () => {
+      const nowEnabled = SoundFX.toggle();
+      els.soundOnIcon.classList.toggle('hidden', !nowEnabled);
+      els.soundOffIcon.classList.toggle('hidden', nowEnabled);
+    });
+
+    els.nextLevelBtn.addEventListener('click', advanceToNextWorld);
+
+    document.querySelectorAll('.world-select-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        startWorldLevel(btn.dataset.world);
+      });
+    });
+
+    // Populate mini 3D animal thumbnails on the home world cards
+    document.getElementById('preview-jungle').innerHTML = createAnimalSVG('tiger');
+    document.getElementById('preview-savanna').innerHTML = createAnimalSVG('lion');
+    document.getElementById('preview-ocean').innerHTML = createAnimalSVG('dolphin');
+
+    // Mobile PWA install prompt support
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      els.installPwaBtn.style.display = 'inline-block';
+    });
+
+    els.installPwaBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (err) {
+        console.warn('Install prompt dismissed:', err);
+      }
+      deferredInstallPrompt = null;
+      els.installPwaBtn.style.display = 'none';
+    });
+
+    window.addEventListener('resize', () => {
+      SceneRenderer.handleResize();
+      Fireworks.handleResize();
+    });
+
+    window.addEventListener('load', () => {
+      SceneRenderer.start();
+    });
+  </script>
 </body>
 </html>
