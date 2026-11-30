@@ -967,6 +967,8 @@ updateMuteUI();
 ========================================================================= */
 const bgCanvas = document.getElementById('bg-canvas');
 const bgCtx = bgCanvas.getContext('2d');
+const fwCanvas = document.getElementById('fw-canvas');
+const fwCtx = fwCanvas.getContext('2d');
 let currentBgTheme = 'home_magic';
 let bgParticles = [];
 function resizeCanvases() {
@@ -1035,45 +1037,37 @@ grad.addColorStop(0, '#03045e');
 grad.addColorStop(0.55, '#1d3557');
 grad.addColorStop(1, '#2a9d8f');
 } else {
-// Home magical theme
 grad.addColorStop(0, '#3a86ff');
 grad.addColorStop(0.5, '#00bbf9');
 grad.addColorStop(1, '#06d6a0');
 }
 bgCtx.fillStyle = grad;
 bgCtx.fillRect(0, 0, w, h);
-// Διακοσμητικά στοιχεία ανά θέμα
 if (currentBgTheme.startsWith('jungle')) {
-// Ήλιος ή Φεγγάρι
 bgCtx.beginPath();
 bgCtx.arc(w * 0.82, h * 0.14, 38, 0, Math.PI * 2);
 bgCtx.fillStyle = currentBgTheme === 'jungle_night' ? '#fff3b0' : '#ffd166';
 bgCtx.fill();
 if (currentBgTheme === 'jungle_waterfall') {
-// Καταρράκτης στο κέντρο
 bgCtx.fillStyle = 'rgba(255,255,255,0.28)';
 bgCtx.fillRect(w * 0.35, h * 0.18, w * 0.3, h * 0.82);
 }
-// Λόφοι ζούγκλας
 bgCtx.fillStyle = currentBgTheme === 'jungle_night' ? '#081c15' : '#2b9348';
 bgCtx.beginPath();
 bgCtx.arc(w * 0.2, h, w * 0.55, Math.PI, 0);
 bgCtx.arc(w * 0.85, h, w * 0.5, Math.PI, 0);
 bgCtx.fill();
 } else if (currentBgTheme.startsWith('savanna')) {
-// Μεγάλος ήλιος σαβάνας
 const sunY = currentBgTheme === 'savanna_sunset' ? h * 0.52 : h * 0.22;
 bgCtx.beginPath();
 bgCtx.arc(w * 0.5, sunY, 58, 0, Math.PI * 2);
 bgCtx.fillStyle = 'rgba(255, 243, 176, 0.75)';
 bgCtx.fill();
-// Λόφοι σαβάνας
 bgCtx.fillStyle = currentBgTheme === 'savanna_sunset' ? '#7f4f24' : '#e09f3e';
 bgCtx.beginPath();
 bgCtx.ellipse(w * 0.5, h * 0.96, w * 0.85, h * 0.22, 0, 0, Math.PI * 2);
 bgCtx.fill();
 } else if (currentBgTheme.startsWith('ocean')) {
-// Ηλιαχτίδες βυθού
 bgCtx.save();
 bgCtx.fillStyle = 'rgba(255, 255, 255, 0.08)';
 for (let i = 0; i < 4; i++) {
@@ -1085,13 +1079,11 @@ bgCtx.closePath();
 bgCtx.fill();
 }
 bgCtx.restore();
-// Κοράλλια & άμμος
 bgCtx.fillStyle = '#ffd166';
 bgCtx.beginPath();
 bgCtx.ellipse(w * 0.5, h * 0.99, w * 0.8, h * 0.14, 0, 0, Math.PI * 2);
 bgCtx.fill();
 }
-// Κινούμενα σωματίδια (φυσαλίδες, πυγολαμπίδες, φύλλα, αστέρια)
 bgParticles.forEach(p => {
 if (currentBgTheme.startsWith('ocean')) {
 p.y -= p.speedY;
@@ -1125,3 +1117,363 @@ bgCtx.restore();
 }
 });
 }
+/* =========================================================================
+ΠΥΡΟΤΕΧΝΗΜΑΤΑ ΣΤΟ ΤΕΛΟΣ ΚΑΘΕ ΠΙΣΤΑΣ
+========================================================================= */
+let fireworks = [];
+let fwActive = false;
+let fwTimer = null;
+const FW_COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff70a6'];
+function spawnFirework() {
+const w = fwCanvas.width;
+const h = fwCanvas.height;
+const cx = w * (0.2 + Math.random() * 0.6);
+const cy = h * (0.18 + Math.random() * 0.35);
+const color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+for (let i = 0; i < 28; i++) {
+const angle = (Math.PI * 2 * i) / 28;
+const speed = 2 + Math.random() * 4.5;
+fireworks.push({
+x: cx,
+y: cy,
+vx: Math.cos(angle) * speed,
+vy: Math.sin(angle) * speed,
+alpha: 1,
+color
+});
+}
+playFireworkPop();
+}
+function startFireworks() {
+fwActive = true;
+spawnFirework();
+clearInterval(fwTimer);
+fwTimer = setInterval(() => {
+if (fwActive) spawnFirework();
+}, 650);
+}
+function stopFireworks() {
+fwActive = false;
+clearInterval(fwTimer);
+fireworks = [];
+fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+}
+function drawFireworks() {
+fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+for (let i = fireworks.length - 1; i >= 0; i--) {
+const p = fireworks[i];
+p.x += p.vx;
+p.y += p.vy;
+p.vy += 0.08;
+p.alpha -= 0.018;
+if (p.alpha <= 0) {
+fireworks.splice(i, 1);
+continue;
+}
+fwCtx.save();
+fwCtx.globalAlpha = Math.max(0, p.alpha);
+fwCtx.fillStyle = p.color;
+fwCtx.beginPath();
+fwCtx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+fwCtx.fill();
+fwCtx.restore();
+}
+}
+/* =========================================================================
+ΠΛΟΗΓΗΣΗ ΟΘΟΝΩΝ & ΛΟΓΙΚΗ ΠΑΙΧΝΙΔΙΟΥ
+========================================================================= */
+const screens = {
+home: document.getElementById('screen-home'),
+levels: document.getElementById('screen-levels'),
+game: document.getElementById('screen-game'),
+rewards: document.getElementById('screen-rewards')
+};
+const backBtn = document.getElementById('back-btn');
+const topBadge = document.getElementById('top-badge');
+const victoryOverlay = document.getElementById('victory-overlay');
+let currentScreen = 'home';
+let currentWorldKey = null;
+let currentStageIdx = 0;
+let flippedCards = [];
+let lockBoard = false;
+let matchedPairs = 0;
+function showScreen(name) {
+currentScreen = name;
+Object.values(screens).forEach(s => s.classList.remove('active'));
+screens[name].classList.add('active');
+victoryOverlay.classList.remove('active');
+stopFireworks();
+if (name === 'home') {
+backBtn.style.visibility = 'hidden';
+topBadge.textContent = '🌟 ANIMAL MEMORY';
+setBgTheme('home_magic');
+updateHomeStars();
+} else if (name === 'levels') {
+backBtn.style.visibility = 'visible';
+const w = WORLDS[currentWorldKey];
+topBadge.textContent = `${w.icon} ${w.name}`;
+setBgTheme(w.stages[0].bgTheme);
+} else if (name === 'game') {
+backBtn.style.visibility = 'visible';
+const st = WORLDS[currentWorldKey].stages[currentStageIdx];
+topBadge.textContent = `Πίστα ${st.level}`;
+setBgTheme(st.bgTheme);
+} else if (name === 'rewards') {
+backBtn.style.visibility = 'visible';
+topBadge.textContent = '🏆 Επιβραβεύσεις';
+setBgTheme('home_magic');
+renderRewardsScreen();
+}
+}
+backBtn.addEventListener('click', () => {
+if (currentScreen === 'game') {
+openWorld(currentWorldKey);
+} else if (currentScreen === 'levels' || currentScreen === 'rewards') {
+showScreen('home');
+}
+});
+function updateHomeStars() {
+['jungle', 'savanna', 'ocean'].forEach(key => {
+const w = WORLDS[key];
+const count = w.stages.filter(st => state.unlockedRewards.includes(st.reward.id)).length;
+const el = document.getElementById(`stars-${key}`);
+if (el) el.textContent = `🏆 ${count} / ${w.stages.length} Βραβεία`;
+});
+}
+function openWorld(worldKey) {
+currentWorldKey = worldKey;
+const w = WORLDS[worldKey];
+document.getElementById('world-screen-title').textContent = w.name;
+const list = document.getElementById('levels-list');
+list.innerHTML = '';
+w.stages.forEach((st, idx) => {
+const won = state.unlockedRewards.includes(st.reward.id);
+const btn = document.createElement('button');
+btn.className = 'stage-btn';
+btn.innerHTML = `
+<div class="stage-left">
+<div class="stage-num">${st.level}</div>
+<div>
+<div class="stage-title">${st.title}</div>
+<div class="stage-sub">${st.pairs} ζευγάρια ζωάκια</div>
+</div>
+</div>
+<div class="stage-trophy">${won ? st.reward.icon : '⭐'}</div>
+`;
+btn.addEventListener('click', () => startStage(worldKey, idx));
+list.appendChild(btn);
+});
+showScreen('levels');
+}
+function shuffle(arr) {
+const a = arr.slice();
+for (let i = a.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[a[i], a[j]] = [a[j], a[i]];
+}
+return a;
+}
+function startStage(worldKey, stageIdx) {
+currentWorldKey = worldKey;
+currentStageIdx = stageIdx;
+const st = WORLDS[worldKey].stages[stageIdx];
+flippedCards = [];
+lockBoard = false;
+matchedPairs = 0;
+showScreen('game');
+const grid = document.getElementById('cards-grid');
+grid.className = `cards-grid ${st.gridClass}`;
+grid.innerHTML = '';
+const chosenAnimals = st.animals.slice(0, st.pairs);
+const deck = shuffle([...chosenAnimals, ...chosenAnimals]);
+deck.forEach(animalKey => {
+const card = document.createElement('div');
+card.className = 'mem-card';
+card.dataset.animal = animalKey;
+card.innerHTML = `
+<div class="mem-card-inner">
+<div class="card-face card-back" style="background:${st.cardBack};">
+<div class="card-back-pattern">${st.cardSymbol}</div>
+</div>
+<div class="card-face card-front">
+<div class="animal-3d-wrap">${render3DAnimalSVG(animalKey, false)}</div>
+</div>
+</div>
+`;
+card.addEventListener('click', () => handleCardFlip(card, animalKey));
+grid.appendChild(card);
+});
+}
+function handleCardFlip(card, animalKey) {
+if (lockBoard) return;
+if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+card.classList.add('flipped');
+playAnimalGreetSound(animalKey);
+flippedCards.push({ card, animalKey });
+if (flippedCards.length === 2) {
+lockBoard = true;
+const [first, second] = flippedCards;
+if (first.animalKey === second.animalKey) {
+first.card.classList.add('matched');
+second.card.classList.add('matched');
+const wrap1 = first.card.querySelector('.animal-3d-wrap');
+const wrap2 = second.card.querySelector('.animal-3d-wrap');
+if (wrap1) wrap1.innerHTML = render3DAnimalSVG(animalKey, true);
+if (wrap2) wrap2.innerHTML = render3DAnimalSVG(animalKey, true);
+playMatchSound();
+matchedPairs++;
+flippedCards = [];
+lockBoard = false;
+const st = WORLDS[currentWorldKey].stages[currentStageIdx];
+if (matchedPairs === st.pairs) {
+setTimeout(() => triggerStageVictory(st), 650);
+}
+} else {
+setTimeout(() => {
+first.card.classList.remove('flipped');
+second.card.classList.remove('flipped');
+flippedCards = [];
+lockBoard = false;
+}, 850);
+}
+}
+}
+function triggerStageVictory(stage) {
+if (!state.unlockedRewards.includes(stage.reward.id)) {
+state.unlockedRewards.push(stage.reward.id);
+}
+stage.animals.forEach(aKey => {
+if (!state.unlockedAnimals.includes(aKey)) {
+state.unlockedAnimals.push(aKey);
+}
+});
+saveState();
+document.getElementById('victory-trophy-icon').textContent = stage.reward.icon;
+document.getElementById('victory-trophy-name').textContent = stage.reward.name;
+const celebAnimal = stage.animals[0] || 'monkey';
+document.getElementById('victory-animal').innerHTML = render3DAnimalSVG(celebAnimal, true);
+const nextBtn = document.getElementById('next-stage-btn');
+const worldStages = WORLDS[currentWorldKey].stages;
+if (currentStageIdx + 1 < worldStages.length) {
+nextBtn.textContent = 'Επόμενη Πίστα ▶';
+nextBtn.onclick = () => startStage(currentWorldKey, currentStageIdx + 1);
+} else {
+nextBtn.textContent = 'Αρχική Οθόνη 🏠';
+nextBtn.onclick = () => showScreen('home');
+}
+victoryOverlay.classList.add('active');
+playVictoryFanfare();
+startFireworks();
+}
+function openRewards() {
+showScreen('rewards');
+}
+function renderRewardsScreen() {
+const trophiesGrid = document.getElementById('trophies-grid');
+const animalsGrid = document.getElementById('animals-grid');
+trophiesGrid.innerHTML = '';
+animalsGrid.innerHTML = '';
+Object.values(WORLDS).forEach(w => {
+w.stages.forEach(st => {
+const unlocked = state.unlockedRewards.includes(st.reward.id);
+const slot = document.createElement('div');
+slot.className = `reward-slot ${unlocked ? '' : 'locked'}`;
+slot.innerHTML = `
+<div class="reward-slot-icon">${unlocked ? st.reward.icon : '🔒'}</div>
+<div class="reward-slot-name">${unlocked ? st.reward.name : 'Πίστα ' + st.level}</div>
+`;
+if (unlocked) {
+slot.addEventListener('click', () => playTone(784, 0.18, 'triangle', 0, 0.18));
+}
+trophiesGrid.appendChild(slot);
+});
+});
+Object.values(ANIMALS).forEach(a => {
+const unlocked = state.unlockedAnimals.includes(a.id);
+const slot = document.createElement('div');
+slot.className = `reward-slot ${unlocked ? '' : 'locked'}`;
+if (unlocked) {
+slot.innerHTML = `
+<div style="width:62px;height:62px;" class="animal-wave">${render3DAnimalSVG(a.id, true)}</div>
+<div class="reward-slot-name">${a.name}</div>
+`;
+slot.addEventListener('click', () => playAnimalGreetSound(a.id));
+} else {
+slot.innerHTML = `
+<div class="reward-slot-icon">🐾</div>
+<div class="reward-slot-name">?</div>
+`;
+}
+animalsGrid.appendChild(slot);
+});
+}
+/* =========================================================================
+ΕΙΚΟΝΙΔΙΟ ΕΦΑΡΜΟΓΗΣ ΓΙΑ ΕΓΚΑΤΑΣΤΑΣΗ ΣΤΟ ΚΙΝΗΤΟ (ΧΩΡΙΣ ΚΟΥΜΠΙ ΛΗΨΗΣ)
+========================================================================= */
+function generateAppIconDataURL() {
+const c = document.createElement('canvas');
+c.width = 512;
+c.height = 512;
+const ctx = c.getContext('2d');
+const g = ctx.createLinearGradient(0, 0, 512, 512);
+g.addColorStop(0, '#3a86ff');
+g.addColorStop(0.5, '#00bbf9');
+g.addColorStop(1, '#06d6a0');
+ctx.fillStyle = g;
+ctx.fillRect(0, 0, 512, 512);
+ctx.font = '150px serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('🌴', 145, 175);
+ctx.fillText('🦁', 365, 175);
+ctx.fillText('🐬', 256, 345);
+return c.toDataURL('image/png');
+}
+(function setupMobileAppIcon() {
+const iconUrl = generateAppIconDataURL();
+const appIcon = document.getElementById('app-icon-link');
+const appleIcon = document.getElementById('apple-icon-link');
+const manifestLink = document.getElementById('manifest-link');
+if (appIcon) appIcon.href = iconUrl;
+if (appleIcon) appleIcon.href = iconUrl;
+const manifest = {
+name: 'ANIMAL MEMORY WORLD',
+short_name: 'Animal Memory',
+start_url: './',
+display: 'standalone',
+background_color: '#1e88e5',
+theme_color: '#1e88e5',
+icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+};
+if (manifestLink) {
+const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+manifestLink.href = URL.createObjectURL(blob);
+}
+})();
+/* =========================================================================
+ΑΡΧΙΚΟΠΟΙΗΣΗ & LOOP ΚΙΝΗΣΗΣ
+========================================================================= */
+const homeMascotSvg = document.getElementById('home-mascot-svg');
+const homeMascot = document.getElementById('home-mascot');
+let homeMascotIndex = 0;
+const homeMascotOrder = ['monkey', 'lion', 'dolphin'];
+homeMascotSvg.innerHTML = render3DAnimalSVG(homeMascotOrder[0], true);
+homeMascot.addEventListener('click', () => {
+homeMascotIndex = (homeMascotIndex + 1) % homeMascotOrder.length;
+const key = homeMascotOrder[homeMascotIndex];
+homeMascotSvg.innerHTML = render3DAnimalSVG(key, true);
+playAnimalGreetSound(key);
+});
+resizeCanvases();
+setBgTheme('home_magic');
+updateHomeStars();
+window.addEventListener('resize', resizeCanvases);
+function loop(time) {
+drawBackground(time);
+drawFireworks();
+requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
